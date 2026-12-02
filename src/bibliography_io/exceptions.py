@@ -9,6 +9,10 @@ class UnsupportedFormatError(BibliographyIOError, ValueError):
     """A requested format is not supported for the operation."""
 
 
+class UnsupportedPrimaryFormatError(UnsupportedFormatError):
+    """A format is not supported for primary-data loading or writing."""
+
+
 class ParseError(BibliographyIOError, ValueError):
     """Input is malformed or cannot be parsed."""
 

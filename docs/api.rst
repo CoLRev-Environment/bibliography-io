@@ -27,8 +27,8 @@ string operations require it. ``load_raw()`` and ``load()`` raise
 to return ``[]`` from ``load_raw()`` or ``{}`` from ``load()`` instead. This
 option only applies to missing paths: errors for existing non-file paths and
 parsing errors are still raised. ``loads()`` and ``loads_raw()`` accept text
-and do not take ``missing_ok``. ``load_primary()`` retains its existing behavior
-of returning ``{}`` for a missing path.
+and do not take ``missing_ok``. ``load_primary()`` returns ``{}`` for a missing
+BibTeX path; other formats raise ``UnsupportedPrimaryFormatError``.
 
 BibTeX repair API
 -----------------

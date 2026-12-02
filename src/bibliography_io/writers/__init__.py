@@ -9,7 +9,7 @@ from ..normalization import normalize_format
 from ..normalization import normalize_records
 from ..normalization import sort_records_by_id
 
-WRITE_FORMATS = {"bib", "ris", "enl", "csv", "xlsx", "md"}
+WRITE_FORMATS = {"bib", "ris", "enl", "csv", "xlsx", "md", "nbib"}
 
 
 def write_string(
@@ -59,4 +59,8 @@ def write_string(
         from .markdown_table import write_markdown
 
         return write_markdown(data, sort_fields=sort_fields, sort_by_id=sort_by_id)
+    if format_name == "nbib":
+        from .nbib import write_nbib
+
+        return write_nbib(data)
     raise UnsupportedFormatError(f"Writing {format_name} is unsupported")

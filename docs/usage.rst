@@ -43,14 +43,23 @@ Excel (``.xls`` and ``.xlsx``), ENL/EndNote (``.enl`` and ``.txt``), NBIB
 reference-list parsing only when the optional backend is installed.
 
 ``write`` writes BibTeX, RIS, ENL/EndNote (``.enl``), CSV, Excel (``.xlsx``),
-and Markdown tables. JSON, NBIB, and legacy Excel (``.xls``) are read-only.
-``to_string`` supports BibTeX, RIS, ENL/EndNote, CSV, and Markdown-table output.
+NBIB, and Markdown tables. JSON and legacy Excel (``.xls``) are read-only.
+``to_string`` supports BibTeX, RIS, ENL/EndNote, CSV, NBIB, and Markdown-table
+output.
 Unknown ENL fields are skipped with a warning. Excel is a file-only format;
 ``loads_raw`` supports the string-based input formats.
 
+NBIB output maps bibliography fields to PubMed tags. Authors, keywords, and
+publication types are emitted as repeated ``AU``, ``OT``, and ``PT`` tags;
+DOIs are written as ``AID`` tags with the ``[doi]`` qualifier. Long values are
+folded onto continuation lines. Fields NBIB cannot represent raise
+``SerializationError`` rather than being dropped.
+
 Use ``write(..., primary=True)`` to write a primary-record mapping. This mode
 validates that records have unique, non-empty IDs and valid entry types, and
-only permits BibTeX output.
+only permits BibTeX output. Primary-data loading and writing support BibTeX
+only; other recognized formats raise ``UnsupportedPrimaryFormatError`` when
+requested for a primary operation.
 
 Serialization sorts records by their record IDs by default for both list and
 mapping inputs. Set ``sort_by_id=False`` on ``write()``, ``to_string()``, or
@@ -126,7 +135,7 @@ DataFrame helpers
 
 ``load_df()`` returns the normalized records from ``load()`` as DataFrame rows
 in source order, with record IDs as the index. It accepts ``source``,
-``source_version``, and ``format``. ``load_primary_df()`` returns primary
+``source_version``, and ``format``. ``load_primary_df()`` returns BibTeX primary
 records with IDs as the DataFrame index. Parser-level records remain available
 as lists through ``load_raw()`` and ``loads_raw()``. Pandas is optional; install
 the Excel extra with ``pip install bibliography-io[excel]`` to use these helpers.
@@ -152,6 +161,11 @@ deduplicated, or removed. Mapping and list values are retained only for BibTeX
 fields explicitly declared with ``mapping_fields`` and ``list_fields``. These
 declarations do not change the behavior of ``load()``. The same value contract
 applies when writing a mapping with ``primary=True``.
+
+Primary-data loading and writing support BibTeX only. Other recognized formats
+raise ``UnsupportedPrimaryFormatError`` when requested for a primary operation.
+Use the raw or normalized loading APIs to read other formats as imported
+records.
 
 Format examples
 ---------------

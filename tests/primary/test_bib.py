@@ -304,28 +304,6 @@ def test_load_primary_empty_and_missing_files(tmp_path: Path) -> None:
     assert bibio.load_primary(tmp_path / "missing.bib") == {}
 
 
-def test_primary_loader_rejects_undeclared_non_string_values(tmp_path: Path) -> None:
-    source = tmp_path / "primary.json"
-    source.write_text(
-        '[{"ID":"one","ENTRYTYPE":"article","title":42,"metadata":{"rank":2}}]',
-        encoding="utf-8",
-    )
-
-    with pytest.raises(
-        bibio.RecordValidationError,
-        match="primary record 'one' field 'title' must be a string",
-    ):
-        bibio.load_primary(source)
-
-
-def test_primary_loader_requires_entrytype(tmp_path: Path) -> None:
-    source = tmp_path / "missing-entrytype.json"
-    source.write_text('[{"ID":"one","title":"Title"}]', encoding="utf-8")
-
-    with pytest.raises(bibio.RecordValidationError, match="invalid ENTRYTYPE"):
-        bibio.load_primary(source)
-
-
 def test_primary_writer_rejects_undeclared_non_string_values(tmp_path: Path) -> None:
     records = {
         "one": {

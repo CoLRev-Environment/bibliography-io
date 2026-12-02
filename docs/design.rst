@@ -158,10 +158,12 @@ The primary-data interfaces are:
 
 The primary-data API follows these principles:
 
-- Primary loaders accept supported input formats and return records indexed by
-  ID. Pass ``primary=True`` to ``write()`` to validate primary records and
-  restrict writing to BibTeX. Primary records are written in ascending ID
-  order; ordinary/raw writes preserve the supplied record order.
+- Primary loaders accept BibTeX only and return records indexed by ID. Other
+  recognized formats raise ``UnsupportedPrimaryFormatError``. Pass
+  ``primary=True`` to ``write()`` to validate primary records; primary writing
+  is also restricted to BibTeX and other formats raise the same exception.
+  Primary records are written in ascending ID order; ordinary/raw writes
+  preserve the supplied record order.
 - Loads return an ID-indexed dictionary. Every record must have a valid, unique
   string ``ID``; missing and duplicate IDs raise ``MissingRecordIDError`` and
   ``DuplicateRecordIDError``, respectively. The API does not generate IDs or
@@ -260,6 +262,8 @@ The standalone API raises the following exceptions:
      - Reading or writing a file fails, or file contents are not valid UTF-8.
    * - ``UnsupportedFormatError``
      - A bibliography-io operation requests an unknown or unsupported format, or a CoLRev search-source package does not support the requested source/format/version combination.
+   * - ``UnsupportedPrimaryFormatError``
+     - A known format is not supported for primary-data loading or writing.
    * - ``ParseError``
      - Input cannot be parsed as the selected format. Underlying parser errors are chained when available.
    * - ``RecordValidationError``

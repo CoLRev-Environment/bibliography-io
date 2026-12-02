@@ -88,7 +88,7 @@ suffix is ambiguous or does not match the file's actual format.
 | BibTeX (`.bib`) | Yes | Yes | `loads_raw()` / `to_string()` |
 | RIS (`.ris`) | Yes | Yes | `loads_raw()` / `to_string()` |
 | ENL / EndNote (`.enl`) | Yes | Yes | `loads_raw()` / `to_string()` |
-| NBIB (`.nbib`) | Yes | *Planned* | `loads_raw()` (`to_string()` planned) |
+| NBIB (`.nbib`) | Yes | Yes | `loads_raw()` / `to_string()` |
 | JSON (`.json`) | Yes | *Planned* | `loads_raw()` (`to_string()` planned) |
 | CSV (`.csv`) | Yes | Yes | `loads_raw()` / `to_string()` |
 | Excel (`.xls`, `.xlsx`) | Yes | Yes | File APIs only |
@@ -119,6 +119,7 @@ The following libraries support additional bibliographic formats, conversion wor
 - [**rispy**](https://github.com/MrTango/rispy) — A lightweight Python library for reading and writing RIS files. Supports configurable tag mappings and custom parsers/writers. Best suited for standalone RIS processing.
 - [**pybtexris**](https://pypi.org/project/pybtexris/) — A Pybtex plugin for reading RIS files and converting them into formats such as BibTeX. Also supports bibliography formatting through Pybtex.
 - [**pybtexnbib**](https://pypi.org/project/pybtexnbib/) — A Pybtex plugin for parsing PubMed/MEDLINE (`.nbib`) files. Useful for integrating PubMed references into BibTeX and other bibliography workflows.
+- [**nbib**](https://pypi.org/project/nbib/) - A parser of nbib citation formats.
 - [**endnote-utils**](https://pypi.org/project/endnote-utils/) — A utility for converting EndNote XML and RIS records to CSV, JSON, and Excel formats. Also provides command-line tools for bibliographic data processing.
 - [**Biopython (Bio.Medline)**](https://biopython.org/) — Provides parsers for MEDLINE-formatted records, including PubMed exports. Best suited for biomedical literature processing.
 - [**pubmed-parser**](https://github.com/titipata/pubmed_parser) — A Python library for extracting structured metadata from PubMed and PubMed Central XML datasets. Particularly useful for large-scale biomedical literature analysis.

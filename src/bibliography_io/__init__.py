@@ -19,6 +19,7 @@ from .exceptions import ParseError
 from .exceptions import RecordValidationError
 from .exceptions import SerializationError
 from .exceptions import UnsupportedFormatError
+from .exceptions import UnsupportedPrimaryFormatError
 from .normalization import normalize_field_name
 from .normalization import normalize_format
 from .normalization import normalize_loaded_record_values
@@ -668,6 +669,17 @@ def _index_primary_records(
     return indexed
 
 
+_PRIMARY_LOAD_FORMATS = frozenset({"bib"})
+
+
+def _validate_primary_load_format(format_name: str) -> None:
+    """Validate that a format is supported by primary-data loading."""
+    if format_name not in _PRIMARY_LOAD_FORMATS:
+        raise UnsupportedPrimaryFormatError(
+            f"Format {format_name!r} is not supported for primary-data loading"
+        )
+
+
 def _validate_primary_record_values(
     records: list[dict[str, Any]],
     *,
@@ -709,9 +721,11 @@ def loads_primary(
     ``ENTRYTYPE`` values, and string values for ordinary fields. Declare fields
     through
     ``mapping_fields`` or ``list_fields`` to retain their structured values.
-    Values are validated rather than normalized.
+    Values are validated rather than normalized. Primary-data loading supports
+    BibTeX only.
     """
     format_name = normalize_format(format)
+    _validate_primary_load_format(format_name)
     mappings, lists = _structured_fields(format_name, mapping_fields, list_fields)
     from .loaders import load_string
 
@@ -737,7 +751,7 @@ def load_primary(
 ) -> dict[str, dict[str, Any]]:
     """Load primary records as an ID-indexed dictionary.
 
-    A missing path returns an empty dictionary.
+    A missing path in a supported primary format returns an empty dictionary.
 
     For BibTeX, ``header_only=True`` extracts ``ID``, ``ENTRYTYPE``,
     ``colrev_origin``, ``colrev_status``, ``file``, ``screening_criteria``,
@@ -747,11 +761,13 @@ def load_primary(
     fields through ``mapping_fields`` or ``list_fields`` to decode their BibTeX
     values into dictionaries or lists. Other value types raise
     ``RecordValidationError`` rather than being converted or combined.
+    Primary-data loading supports BibTeX only.
     """
     if not isinstance(header_only, bool):
         raise TypeError("header_only must be a bool")
     source = Path(path)
     format_name = _format_from_path(source, format)
+    _validate_primary_load_format(format_name)
     if not source.is_file():
         return {}
     mappings, lists = _structured_fields(format_name, mapping_fields, list_fields)
@@ -837,7 +853,7 @@ def load_primary_df(
     mapping_fields: Any = (),
     list_fields: Any = (),
 ) -> Any:
-    """Load primary records into a DataFrame indexed by record ID."""
+    """Load BibTeX primary records into a DataFrame indexed by record ID."""
     records = load_primary(
         path,
         format=format,
@@ -940,8 +956,9 @@ def write(
     format_name = _format_from_path(destination, format)
     if primary:
         if format_name != "bib":
-            raise UnsupportedFormatError(
-                "Primary records can only be written as BibTeX"
+            raise UnsupportedPrimaryFormatError(
+                f"Format {format_name!r} is not supported for primary-data writing; "
+                "only BibTeX is supported"
             )
         if not isinstance(records, Mapping):
             raise RecordValidationError(
@@ -1133,6 +1150,7 @@ __all__ = [
     "RecordValidationError",
     "SerializationError",
     "UnsupportedFormatError",
+    "UnsupportedPrimaryFormatError",
     "fix_bib_file",
     "get_nr_records",
     "load",
