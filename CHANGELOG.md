@@ -2,6 +2,20 @@
 
 Notable changes to bibliography-io are documented here.
 
+## 0.5.0 — 2026-12-02
+
+### Added
+
+- Add EndNote tagged-format (ENL) and EndNote TXT loading, plus ENL writing.
+- Add NBIB serialization with PubMed tag mapping, repeated-value fields, and
+  folded continuation lines.
+- Add ``UnsupportedPrimaryFormatError`` and restrict primary-data loading and
+  writing to BibTeX.
+
+### Improved
+
+- Preserve plus signs and colons in BibTeX field names.
+
 ## 0.4.0 — 2026-11-08
 
 ### Added
