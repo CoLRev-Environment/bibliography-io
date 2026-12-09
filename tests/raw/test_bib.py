@@ -55,6 +55,21 @@ def test_loading_matches_expected_bibtex() -> None:
         assert set(record) >= set(expected_record)
 
 
+def test_load_raw_bibtex_with_quoted_values() -> None:
+    records = load_raw(DATA / "load_quoted.bib")
+
+    assert records == [
+        {
+            "ID": "quoted_fields",
+            "ENTRYTYPE": "article",
+            "author": "Smith, Jane and Doe, John",
+            "title": "A title delimited by double quotes",
+            "journal": "Journal of Examples",
+            "year": "2024",
+        }
+    ]
+
+
 def test_unique_id_round_trip_uses_expected_fixtures(tmp_path: Path) -> None:
     records = load_raw(DATA / "write_expected.bib")
     expected_text = (DATA / "write_expected.bib").read_text(encoding="utf-8")
