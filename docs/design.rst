@@ -102,6 +102,12 @@ must be documented with the relevant format. Public bibliography-io functions
 accept no undocumented options. Structured BibTeX field options for primary
 data are described in the Primary Data API section.
 
+JSON writing provides the ``records`` flavor for generic record objects and the
+``csl`` flavor for CSL JSON. CSL output maps supported bibliography fields to
+CSL variables and stores fields without a direct mapping in CSL's ``custom``
+object. Select the CSL flavor with ``json_flavor="csl"``; the default is
+``json_flavor="records"``.
+
 .. _source-specific-parsing:
 
 Source-specific parsing

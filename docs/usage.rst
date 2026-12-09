@@ -43,9 +43,26 @@ Excel (``.xls`` and ``.xlsx``), ENL/EndNote (``.enl`` and ``.txt``), NBIB
 reference-list parsing only when the optional backend is installed.
 
 ``write`` writes BibTeX, RIS, ENL/EndNote (``.enl``), CSV, Excel (``.xlsx``),
-NBIB, and Markdown tables. JSON and legacy Excel (``.xls``) are read-only.
-``to_string`` supports BibTeX, RIS, ENL/EndNote, CSV, NBIB, and Markdown-table
-output.
+JSON, NBIB, and Markdown tables. Legacy Excel (``.xls``) is read-only.
+``to_string`` supports BibTeX, RIS, ENL/EndNote, CSV, JSON, NBIB, and
+Markdown-table output.
+
+JSON writing supports two flavors. The default ``json_flavor="records"`` writes
+a JSON array of record objects and preserves JSON-compatible field values. Use
+``json_flavor="csl"`` to write CSL JSON: common bibliography fields are mapped
+to CSL variables, and fields without a direct CSL mapping are retained under
+the CSL ``custom`` object. CSL output requires a supported CSL item type; an
+unknown entry type raises ``SerializationError``. The option is available on
+``write()``, ``to_string()``, and ``write_string()`` only when the output format
+is JSON.
+
+.. code-block:: python
+
+    from bibliography_io import to_string
+
+    records_json = to_string(records, format="json")
+    csl_json = to_string(records, format="json", json_flavor="csl")
+
 Unknown ENL fields are skipped with a warning. Excel is a file-only format;
 ``loads_raw`` supports the string-based input formats.
 

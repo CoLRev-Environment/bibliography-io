@@ -59,8 +59,13 @@ def write_string(
     field_order: Any = None,
     sort_fields: bool = True,
     sort_by_id: bool = True,
+    json_flavor: str | None = None,
 ) -> str:
-    """Write records to a formatted string using the format-specific writer."""
+    """Write records to a formatted string using the format-specific writer.
+
+    ``json_flavor`` selects the JSON output schema and is available only when
+    ``format="json"``. It defaults to ``"records"``; ``"csl"`` writes CSL JSON.
+    """
     if not isinstance(sort_fields, bool):
         raise TypeError("sort_fields must be a bool")
     if not isinstance(sort_by_id, bool):
@@ -75,6 +80,7 @@ def write_string(
         field_order=_normalize_field_order(normalize_format(format), field_order),
         sort_fields=sort_fields,
         sort_by_id=sort_by_id,
+        json_flavor=json_flavor,
     )
 
 
@@ -881,6 +887,7 @@ def to_string(
     field_order: Any = None,
     sort_fields: bool = True,
     sort_by_id: bool = True,
+    json_flavor: str | None = None,
 ) -> str:
     """Return records written as a formatted string.
 
@@ -894,7 +901,8 @@ def to_string(
     preserve the input field order without sorting.
     Inputs are sorted by record ID by default. CSV, Markdown, Excel, and RIS
     output always uses ID order; ``sort_by_id=False`` preserves input order only
-    for formats that support it.
+    for formats that support it. For JSON, ``json_flavor`` selects ``"records"``
+    (the default) or ``"csl"``.
     """
     if not isinstance(sort_by_id, bool):
         raise TypeError("sort_by_id must be a bool")
@@ -906,6 +914,8 @@ def to_string(
         raise UnsupportedFormatError(
             "Excel is a file format and cannot be written as a string"
         )
+    if json_flavor is not None and format_name != "json":
+        raise UnsupportedFormatError("json_flavor is only supported for JSON output")
     return write_string(
         records,
         format_name,
@@ -914,6 +924,7 @@ def to_string(
         field_order=_normalize_field_order(format_name, field_order),
         sort_fields=sort_fields,
         sort_by_id=sort_by_id,
+        json_flavor=json_flavor,
     )
 
 
@@ -928,6 +939,7 @@ def write(
     sort_fields: bool = True,
     primary: bool = False,
     sort_by_id: bool = True,
+    json_flavor: str | None = None,
 ) -> None:
     """Write records, replacing existing contents.
 
@@ -944,7 +956,8 @@ def write(
     are sorted by record ID by default. CSV, Markdown, Excel, and RIS output
     always uses ID order; ``sort_by_id=False`` preserves input order only for
     formats that support it. ``primary=True`` continues to sort the validated
-    primary mapping by ID.
+    primary mapping by ID. For JSON output, ``json_flavor`` selects ``"records"``
+    (the default) or ``"csl"``; it is unsupported for other formats.
     """
     if not isinstance(primary, bool):
         raise TypeError("primary must be a bool")
@@ -954,6 +967,8 @@ def write(
         raise TypeError("sort_fields must be a bool")
     destination = Path(path)
     format_name = _format_from_path(destination, format)
+    if json_flavor is not None and format_name != "json":
+        raise UnsupportedFormatError("json_flavor is only supported for JSON output")
     if primary:
         if format_name != "bib":
             raise UnsupportedPrimaryFormatError(
@@ -1024,6 +1039,7 @@ def write(
             field_order=ordered_fields,
             sort_fields=sort_fields,
             sort_by_id=False,
+            json_flavor=json_flavor,
         )
     destination.write_text(output, encoding="utf-8")
 

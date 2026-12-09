@@ -2,6 +2,12 @@
 
 Notable changes to bibliography-io are documented here.
 
+## Unreleased
+
+### Added
+
+- Add JSON writing with generic record and CSL JSON flavors.
+
 ## 0.5.0 — 2026-12-02
 
 ### Added

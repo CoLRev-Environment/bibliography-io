@@ -5,11 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 from ..exceptions import UnsupportedFormatError
-from ..normalization import normalize_format
-from ..normalization import normalize_records
-from ..normalization import sort_records_by_id
+from ..normalization import normalize_format, normalize_records, sort_records_by_id
 
-WRITE_FORMATS = {"bib", "ris", "enl", "csv", "xlsx", "md", "nbib"}
+WRITE_FORMATS = {"bib", "ris", "enl", "csv", "xlsx", "md", "nbib", "json"}
 
 
 def write_string(
@@ -21,6 +19,7 @@ def write_string(
     field_order: tuple[str, ...] | None = None,
     sort_fields: bool = True,
     sort_by_id: bool = True,
+    json_flavor: str | None = None,
 ) -> str:
     """Normalize records and dispatch writing to a format-specific writer."""
     if not isinstance(sort_fields, bool):
@@ -30,6 +29,8 @@ def write_string(
     format_name = normalize_format(format)
     if format_name not in WRITE_FORMATS:
         raise UnsupportedFormatError(f"Writing {format_name} is unsupported")
+    if json_flavor is not None and format_name != "json":
+        raise UnsupportedFormatError("json_flavor is only supported for JSON output")
     data = normalize_records(records, format="bib" if format_name == "bib" else None)
     if sort_by_id:
         data = sort_records_by_id(data)
@@ -63,4 +64,10 @@ def write_string(
         from .nbib import write_nbib
 
         return write_nbib(data)
+    if format_name == "json":
+        from .json import write_json
+
+        return write_json(
+            data, flavor="records" if json_flavor is None else json_flavor
+        )
     raise UnsupportedFormatError(f"Writing {format_name} is unsupported")

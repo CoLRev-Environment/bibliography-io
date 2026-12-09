@@ -89,7 +89,7 @@ suffix is ambiguous or does not match the file's actual format.
 | RIS (`.ris`) | Yes | Yes | `loads_raw()` / `to_string()` |
 | ENL / EndNote (`.enl`) | Yes | Yes | `loads_raw()` / `to_string()` |
 | NBIB (`.nbib`) | Yes | Yes | `loads_raw()` / `to_string()` |
-| JSON (`.json`) | Yes | *Planned* | `loads_raw()` (`to_string()` planned) |
+| JSON (`.json`) | Yes | Yes | `loads_raw()` / `to_string()` |
 | CSV (`.csv`) | Yes | Yes | `loads_raw()` / `to_string()` |
 | Excel (`.xls`, `.xlsx`) | Yes | Yes | File APIs only |
 | Markdown (`.md`) | Yes (`markdown` extra) | Yes (tables) | `loads_raw()` / `to_string()` |
@@ -100,6 +100,11 @@ client and requires a service started and managed by the caller. It defaults to
 `http://localhost:8070`; set `BIBLIOGRAPHY_IO_GROBID_URL` to use another URL.
 The loader is designed to operate independently of the workflow application
 that uses it and never manages the service. PDF handling will be added later.
+
+JSON writing supports two flavors. The default `json_flavor="records"` writes a
+JSON array of record objects. Use `json_flavor="csl"` to write CSL JSON, mapping
+common bibliography fields to CSL variables and preserving fields without a
+direct CSL mapping in the CSL `custom` object.
 
 See the [documentation](https://colrev-environment.github.io/bibliography-io/)
 for installation details, usage examples, and the generated API reference.
