@@ -188,6 +188,8 @@ The primary-data API follows these principles:
   provenance mappings and string lists, respectively. These options are
   available for primary writes and ordinary/raw writes.
 
+.. _structured-bibtex-fields:
+
 Structured fields
 ~~~~~~~~~~~~~~~~~
 

@@ -117,5 +117,5 @@ normalization. The raw ``load_raw()`` and ``loads_raw()`` APIs bypass source
 hooks and return parser-level records. ``loads()`` supports source hooks for
 text input; Excel requires a file path and is not supported by ``loads()``.
 
-For the public function signatures and return types, see :doc:`api`. For
-user-facing loading examples, see :doc:`usage`.
+For the public function signatures and return types, see :doc:`api`. For an
+end-to-end search-import and review example, see :doc:`index`.

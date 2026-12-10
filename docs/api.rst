@@ -5,8 +5,9 @@ The strict standalone public API is:
 
 File operations infer formats from filename suffixes unless an explicit
 ``format`` is provided. String operations require ``format``. See
-:doc:`usage` for the read/write format matrix, including the distinction
-between built-in Markdown table output and optional reference-list parsing.
+:doc:`raw_data/bibtex` for a loading example, :doc:`primary_data/bibtex` for
+primary data, and :doc:`exports/bibtex` for a writing example. The
+format-specific guides are listed under Raw Data and Exports in the sidebar.
 
 Loading API
 -----------
@@ -54,7 +55,7 @@ ambiguous or does not match the file's actual format. Use the raw loading APIs
 for parser-level values.
 
 For the return-value contracts of the raw, normalized, and primary loaders, see
-the :ref:`record-shape` section in :doc:`usage`.
+the :ref:`record-shape` section below.
 
 .. py:function:: bibliography_io.load(path, *, source=None, source_version=None, format=None, missing_ok=False)
 
@@ -69,9 +70,29 @@ registration are described in :doc:`source_extensions`. A missing package raises
 
 It returns the same ID-indexed mapping contract as ``load()`` for text input.
 
-``load_df()`` calls ``load()`` and returns its normalized records as DataFrame
-rows. Parser-level data is available through the list-returning raw APIs rather
-than a raw DataFrame helper.
+.. _record-shape:
+
+Record shape
+------------
+
+``load_raw()`` and ``loads_raw()`` return ordered lists of parser-level record
+dictionaries. Values may be strings, lists, mappings, or other format-native
+values; raw loading does not normalize field names or values.
+
+``load()`` and ``loads()`` return ID-indexed mappings with normalized field
+names and string values. IDs must be non-empty and unique. ``load_primary()``
+and ``loads_primary()`` return ID-indexed mappings of curated BibTeX records;
+ordinary field values must be strings, with declared mapping and list fields
+handled according to the primary-data contract.
+
+DataFrame helpers
+-----------------
+
+``load_df()`` returns normalized records from ``load()`` as DataFrame rows in
+source order. ``load_primary_df()`` returns primary records indexed by ID. These
+helpers require pandas, provided by the optional ``excel`` extra; see
+:doc:`raw_data/excel` for installation instructions. ``get_nr_records()``
+returns the number of raw records in a file.
 
 .. autofunction:: bibliography_io.load_primary
 

@@ -1,0 +1,26 @@
+Write ENL (EndNote)
+=================================
+
+Use ``write()`` for an ``.enl`` file or ``to_string()`` with ``format="enl"``.
+The writer emits supported EndNote tags.
+
+.. rubric:: Example output
+
+.. code-block:: text
+
+   %0 Journal Article
+   %T An example paper
+   %A Doe, Jane
+   %D 2024
+
+.. code-block:: python
+
+   from bibliography_io import to_string, write
+
+   text = to_string(records, format="enl")
+   write(records, path="references.enl")
+
+Repeated authors and keywords are written as repeated tags. Unknown fields are
+skipped with a warning. Records are sorted by ID by default; use
+``sort_by_id=False`` to preserve input order. EndNote tagged text (``.txt``) is
+read-only; see :doc:`../raw_data/endnote`.
