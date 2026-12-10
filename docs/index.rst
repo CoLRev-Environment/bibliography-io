@@ -24,19 +24,24 @@ Quick example
 Search-result files are typically ingested once. Two RIS sources may use
 different field conventions, such as ``TI``/``AU`` or ``T1``/``A1``; ``load()``
 normalizes them along with a CSV export into ID-keyed records. The example
-combines the source records, saves the primary BibTeX file, reviews it, and
-exports the results. The source files are assumed to have IDs that are unique
-across the inputs; direct merging retains the existing IDs.
+loads each source into its own mapping, combines them, saves the primary
+BibTeX file, reviews it, and exports the results.
 
 .. code-block:: python
 
    from bibliography_io import load, load_primary, write, write_primary
 
    # Raw data: ingest search results from different sources.
-   records = {}
-   records.update(load("provider_a.ris", format="ris"))
-   records.update(load("provider_b.ris", format="ris"))
-   records.update(load("provider_c.csv", format="csv"))
+   provider_a_records = load("provider_a.ris", format="ris")
+   provider_b_records = load("provider_b.ris", format="ris")
+   provider_c_records = load("provider_c.csv", format="csv")
+
+   # Resolve duplicate IDs before combining.
+   records = {
+       **provider_a_records,
+       **provider_b_records,
+       **provider_c_records,
+   }
    write_primary(records, path="primary.bib")
 
    # Primary data: process records for the main review.

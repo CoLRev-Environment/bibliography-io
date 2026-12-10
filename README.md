@@ -16,13 +16,13 @@
 
 These stages have different priorities:
 
-- **Ingestion and normalization adapt source data for processing.** `load()` orchestrates parsing and normalization, applying source-specific rules to transform differing source structures into a common primary record representation.
+- **Ingestion and normalization adapt source data for processing.** `load()` parses and normalizes supported formats, with optional source-specific rules from installed source adapters.
 - **Primary data management prioritizes efficiency and reproducibility.** Normalized records follow a consistent schema with unique IDs. Frequent reading and writing require efficient dictionary-based access, partial header loading, targeted updates, and deterministic serialization that avoids meaningless Git diffs.
 
-Accordingly, `bibliography-io` distinguishes two interfaces:
+Accordingly, `bibliography-io` distinguishes ingestion and primary-data interfaces:
 
-- **`load()`** — Orchestrated ingestion and normalization that parses source-specific structures into a common primary record representation.
-- **`load_primary()`** — Efficient I/O for consistently structured primary records.
+- **`load()`** — Ingest and normalize source files into ID-keyed records.
+- **`load_primary()` and `write_primary()`** — Read, validate, and save curated primary BibTeX records.
 
 Unlike format-specific libraries with differing internal representations, `bibliography-io` provides a common record structure across input formats, enabling source-independent processing in subsequent literature review steps.
 
@@ -40,46 +40,47 @@ Install the base package with:
 pip install bibliography-io
 ```
 
-Install optional features as needed:
-
-```shell
-pip install "bibliography-io[markdown]"  # Markdown parsing through GROBID
-pip install "bibliography-io[excel]"     # Excel file support
-pip install "bibliography-io[all]"       # Both optional features
-```
-
-Markdown reference-list parsing uses the standalone `grobid-tei` client and
-requires a GROBID service started by the caller. The loader is designed to
-operate independently of the workflow application that uses it: it does not
-start, stop, or otherwise manage GROBID. The service URL defaults to
-`http://localhost:8070`; set `BIBLIOGRAPHY_IO_GROBID_URL` to provide another
-URL. If the configured service is unavailable, Markdown loading raises
-`BackendExecutionError`. Formats available in the base bibliography-io
-installation do not require the Markdown extra.
+Optional Markdown/GROBID setup is described in the [Load Markdown guide](https://colrev-environment.github.io/bibliography-io/raw_data/markdown.html).
+Excel support and pandas-backed DataFrame helpers are covered in the
+[Load Excel](https://colrev-environment.github.io/bibliography-io/raw_data/excel.html),
+[Write Excel](https://colrev-environment.github.io/bibliography-io/exports/excel.html),
+and [API reference](https://colrev-environment.github.io/bibliography-io/api.html).
 
 ## Usage
 
 ```python
-from bibliography_io import load, load_primary, write
+from bibliography_io import load, load_primary, write, write_primary
 
-records = load("references.bib", source="colrev.web_of_science")
-write(records, path="primary.bib", primary=True)
-primary_records = load_primary("primary.bib")
+# Raw data: ingest search results from different sources.
+provider_a_records = load("provider_a.ris", format="ris")
+provider_b_records = load("provider_b.ris", format="ris")
+provider_c_records = load("provider_c.csv", format="csv")
+
+# Resolve duplicate IDs before combining.
+records = {
+    **provider_a_records,
+    **provider_b_records,
+    **provider_c_records,
+}
+write_primary(records, path="primary.bib")
+
+# Primary data: process records for the main review.
+records = load_primary("primary.bib")
+# Screen records, extract data, and update the records as needed.
+write_primary(records, path="primary.bib")
+
+# Export: create reports or files for other software.
+write(records, path="review-report.xlsx")
+write(records, path="references.enl")
 ```
 
-File APIs infer the format from recognized suffixes; an explicit `format` can
-override inference. String APIs always require `format`:
-
-```python
-from bibliography_io import to_string
-from bibliography_io import loads_raw
-
-records = loads_raw("@article{example, title={An example}}", format="bib")
-text = to_string(records, format="bib")
-```
-
-File formats are inferred from their suffixes; pass `format` to `load()` when a
-suffix is ambiguous or does not match the file's actual format.
+Search-result files are typically ingested once. `load(..., format=...)`
+normalizes supported formats into a common, ID-keyed structure. The mappings
+should have unique IDs across sources; dictionary unpacking uses the later
+mapping's record if IDs collide. Resolve collisions before writing primary data.
+After ingestion, use `load_primary()` and `write_primary()` for review, and
+regular `write()` for exports. See the
+[format guides](https://colrev-environment.github.io/bibliography-io/) for details.
 
 ### Format support
 
@@ -95,11 +96,8 @@ suffix is ambiguous or does not match the file's actual format.
 | Markdown (`.md`) | Yes (`markdown` extra) | Yes (tables) | `loads_raw()` / `to_string()` |
 
 Markdown table writing is built into bibliography-io.
-Markdown reference-list parsing uses GROBID through the standalone `grobid-tei`
-client and requires a service started and managed by the caller. It defaults to
-`http://localhost:8070`; set `BIBLIOGRAPHY_IO_GROBID_URL` to use another URL.
-The loader is designed to operate independently of the workflow application
-that uses it and never manages the service. PDF handling will be added later.
+Markdown reference-list parsing requires the optional Markdown extra and a
+GROBID service started by the caller. See the [Load Markdown guide](https://colrev-environment.github.io/bibliography-io/raw_data/markdown.html) for setup instructions.
 
 JSON writing supports two flavors. The default `json_flavor="records"` writes a
 JSON array of record objects. Use `json_flavor="csl"` to write CSL JSON, mapping
