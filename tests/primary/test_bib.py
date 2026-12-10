@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 import bibliography_io as bibio
-from bibliography_io import update, write
+from bibliography_io import update, write, write_primary
 
 
 class _RecordState(Enum):
@@ -109,24 +109,23 @@ def test_primary_writer_validates_ids_and_round_trips_structured_fields(
         }
     }
     output = tmp_path / "primary.bib"
-    write(records, path=output, primary=True, mapping_fields=["provenance"])
+    write_primary(records, path=output, mapping_fields=["provenance"])
     assert bibio.load_primary(output, mapping_fields=["provenance"]) == records
 
     with pytest.raises(bibio.MissingRecordIDError):
-        write({"one": {"ENTRYTYPE": "article"}}, path=output, primary=True)
+        write_primary({"one": {"ENTRYTYPE": "article"}}, path=output)
     with pytest.raises(bibio.DuplicateRecordIDError):
-        write(
+        write_primary(
             {
                 "first": {"ID": "same", "ENTRYTYPE": "article"},
                 "second": {"ID": "same", "ENTRYTYPE": "book"},
             },
             path=output,
-            primary=True,
         )
     with pytest.raises(bibio.UnsupportedFormatError):
-        write(records, path=tmp_path / "primary.ris", primary=True)
+        write_primary(records, path=tmp_path / "primary.ris")
     with pytest.raises(bibio.RecordValidationError, match="mapping of IDs"):
-        write([{"ID": "one", "ENTRYTYPE": "article"}], path=output, primary=True)
+        write_primary([{"ID": "one", "ENTRYTYPE": "article"}], path=output)
 
 
 def test_primary_writer_converts_enum_field_values_to_member_names(
@@ -142,7 +141,7 @@ def test_primary_writer_converts_enum_field_values_to_member_names(
     }
     output = tmp_path / "primary.bib"
 
-    write(records, path=output, primary=True)
+    write_primary(records, path=output)
 
     loaded = bibio.load_primary(output)["one"]
     assert loaded["colrev_status"] == "MD_IMPORTED"
@@ -198,7 +197,7 @@ def test_primary_round_trips_preserve_custom_and_legacy_fields(tmp_path: Path) -
 
     for _ in range(3):
         assert records == expected
-        write(records, path=output, primary=True)
+        write_primary(records, path=output)
         records = bibio.load_primary(output)
 
     assert records == expected
@@ -243,7 +242,7 @@ def test_primary_writer_and_update_keep_custom_field_names(tmp_path: Path) -> No
     }
     output = tmp_path / "primary.bib"
 
-    write(records, path=output, primary=True)
+    write_primary(records, path=output)
     assert bibio.load_primary(output) == records
 
     update(output, records)
@@ -263,7 +262,7 @@ def test_primary_round_trip_preserves_plus_and_colon_field_names(
     }
     output = tmp_path / "annotated-fields.bib"
 
-    write(records, path=output, primary=True)
+    write_primary(records, path=output)
     assert bibio.load_primary(output) == records
 
     update(output, records)
@@ -277,12 +276,12 @@ def test_primary_writer_sorts_ids_by_default(tmp_path: Path) -> None:
     }
     output = tmp_path / "primary.bib"
 
-    write(records, path=output, primary=True)
+    write_primary(records, path=output)
 
     assert list(bibio.load_primary(output)) == ["a-first", "z-last"]
 
 
-def test_primary_writer_sorts_mapping_by_id_when_sorting_is_disabled(
+def test_deprecated_primary_write_sorts_mapping_by_id_when_sorting_is_disabled(
     tmp_path: Path,
 ) -> None:
     records = {
@@ -291,7 +290,8 @@ def test_primary_writer_sorts_mapping_by_id_when_sorting_is_disabled(
     }
     output = tmp_path / "primary-sorted.bib"
 
-    write(records, path=output, primary=True, sort_by_id=False)
+    with pytest.warns(FutureWarning, match="write_primary"):
+        write(records, path=output, primary=True, sort_by_id=False)
 
     assert [record["ID"] for record in bibio.load_primary(output).values()] == [
         "a-first",
@@ -317,7 +317,7 @@ def test_primary_writer_rejects_undeclared_non_string_values(tmp_path: Path) -> 
         bibio.RecordValidationError,
         match="primary record 'one' field 'title' must be a string",
     ):
-        write(records, path=tmp_path / "primary.bib", primary=True)
+        write_primary(records, path=tmp_path / "primary.bib")
 
 
 def test_primary_update_rejects_undeclared_non_string_values(tmp_path: Path) -> None:
@@ -363,10 +363,9 @@ def test_primary_writer_omits_empty_mappings_and_sorts_ids(tmp_path: Path) -> No
     }
     output = tmp_path / "primary.bib"
 
-    write(
+    write_primary(
         records,
         path=output,
-        primary=True,
         mapping_fields=["empty_provenance", "provenance"],
     )
 

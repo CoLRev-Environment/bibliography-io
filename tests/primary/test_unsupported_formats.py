@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from bibliography_io import UnsupportedPrimaryFormatError
-from bibliography_io import load_primary, load_primary_df, loads_primary, write
+from bibliography_io import load_primary, load_primary_df, loads_primary, write_primary
 
 UNSUPPORTED_PRIMARY_FORMATS = (
     "nbib",
@@ -40,8 +40,4 @@ def test_primary_writer_rejects_unsupported_formats(
     format_name: str, tmp_path: Path
 ) -> None:
     with pytest.raises(UnsupportedPrimaryFormatError):
-        write(
-            {},
-            path=tmp_path / f"records.{format_name}",
-            primary=True,
-        )
+        write_primary({}, path=tmp_path / f"records.{format_name}")

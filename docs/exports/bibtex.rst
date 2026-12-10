@@ -30,5 +30,5 @@ fixed 28-character padded column.
 
 Use ``mapping_fields`` and ``list_fields`` for declared structured fields. See
 :ref:`structured-bibtex-fields` in :doc:`../design` for accepted value shapes
-and delimiters. For primary data, pass ``primary=True``; see
+and delimiters. For primary data, use ``write_primary()``; see
 :doc:`../primary_data/bibtex` for validation requirements.

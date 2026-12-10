@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import warnings
 from collections.abc import Iterable, Mapping
 from enum import Enum
 from importlib.metadata import entry_points
@@ -928,7 +929,7 @@ def to_string(
     )
 
 
-def write(
+def _write_records(
     records: Any,
     *,
     path: str | Path,
@@ -941,24 +942,7 @@ def write(
     sort_by_id: bool = True,
     json_flavor: str | None = None,
 ) -> None:
-    """Write records, replacing existing contents.
-
-    For BibTeX, ``mapping_fields`` and ``list_fields`` declare provenance
-    mappings and semicolon-delimited list fields. Supplying either option for
-    other formats raises
-    :class:`UnsupportedFormatError`. Set ``primary=True`` to validate an
-    ID-keyed primary-record mapping with unique IDs, non-empty string
-    ``ENTRYTYPE`` values, and string values outside declared mapping and list
-    fields, sort records by ID, and restrict output to BibTeX. By default,
-    ``field_order`` (or the CoLRev-oriented order when omitted) is followed by
-    remaining fields alphabetically. Set
-    ``sort_fields=False`` to preserve input field order without sorting. Inputs
-    are sorted by record ID by default. CSV, Markdown, Excel, and RIS output
-    always uses ID order; ``sort_by_id=False`` preserves input order only for
-    formats that support it. ``primary=True`` continues to sort the validated
-    primary mapping by ID. For JSON output, ``json_flavor`` selects ``"records"``
-    (the default) or ``"csl"``; it is unsupported for other formats.
-    """
+    """Implement ordinary and primary record writing."""
     if not isinstance(primary, bool):
         raise TypeError("primary must be a bool")
     if not isinstance(sort_by_id, bool):
@@ -1042,6 +1026,83 @@ def write(
             json_flavor=json_flavor,
         )
     destination.write_text(output, encoding="utf-8")
+
+
+def write(
+    records: Any,
+    *,
+    path: str | Path,
+    format: str | None = None,
+    mapping_fields: Any = (),
+    list_fields: Any = (),
+    field_order: Any = None,
+    sort_fields: bool = True,
+    primary: bool = False,
+    sort_by_id: bool = True,
+    json_flavor: str | None = None,
+) -> None:
+    """Write records, replacing existing contents.
+
+    For BibTeX, ``mapping_fields`` and ``list_fields`` declare provenance
+    mappings and semicolon-delimited list fields. Supplying either option for
+    other formats raises :class:`UnsupportedFormatError`. The
+    ``primary=True`` option is deprecated; use :func:`write_primary` to validate
+    and write primary BibTeX records.
+
+    By default, ``field_order`` (or the CoLRev-oriented order when omitted) is
+    followed by remaining fields alphabetically. Set ``sort_fields=False`` to
+    preserve input field order without sorting. Inputs are sorted by record ID
+    by default. CSV, Markdown, Excel, and RIS output always uses ID order;
+    ``sort_by_id=False`` preserves input order only for formats that support it.
+    For JSON output, ``json_flavor`` selects ``"records"`` (the default) or
+    ``"csl"``; it is unsupported for other formats.
+    """
+    if primary is True:
+        warnings.warn(
+            "write(..., primary=True) is deprecated; use write_primary() instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
+    _write_records(
+        records,
+        path=path,
+        format=format,
+        mapping_fields=mapping_fields,
+        list_fields=list_fields,
+        field_order=field_order,
+        sort_fields=sort_fields,
+        primary=primary,
+        sort_by_id=sort_by_id,
+        json_flavor=json_flavor,
+    )
+
+
+def write_primary(
+    records: Mapping[str, dict[str, Any]],
+    *,
+    path: str | Path,
+    mapping_fields: Any = (),
+    list_fields: Any = (),
+    field_order: Any = None,
+    sort_fields: bool = True,
+) -> None:
+    """Validate and write ID-keyed primary records as BibTeX.
+
+    IDs must be unique and non-empty, ``ENTRYTYPE`` values must be non-empty
+    strings, and ordinary field values must be strings. Declare structured
+    mapping and list fields with ``mapping_fields`` and ``list_fields``.
+    Primary records are always sorted by ID.
+    """
+    _write_records(
+        records,
+        path=path,
+        mapping_fields=mapping_fields,
+        list_fields=list_fields,
+        field_order=field_order,
+        sort_fields=sort_fields,
+        primary=True,
+        sort_by_id=True,
+    )
 
 
 def update(
@@ -1180,4 +1241,5 @@ __all__ = [
     "to_string",
     "update",
     "write",
+    "write_primary",
 ]

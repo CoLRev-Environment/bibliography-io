@@ -157,19 +157,19 @@ The primary-data interfaces are:
        text, *, format=..., mapping_fields=(), list_fields=()
    ) -> dict[str, dict]
 
-   write(
-       records, *, path, format=None, primary=True,
-       mapping_fields=(), list_fields=()
-   ) -> None
+   write_primary(
+        records, *, path, mapping_fields=(), list_fields=(),
+        field_order=None, sort_fields=True
+    ) -> None
 
 The primary-data API follows these principles:
 
-- Primary loaders accept BibTeX only and return records indexed by ID. Other
-  recognized formats raise ``UnsupportedPrimaryFormatError``. Pass
-  ``primary=True`` to ``write()`` to validate primary records; primary writing
-  is also restricted to BibTeX and other formats raise the same exception.
-  Primary records are written in ascending ID order; ordinary/raw writes
-  preserve the supplied record order.
+- Primary loaders and ``write_primary()`` accept BibTeX only and return or write
+  records indexed by ID. Other recognized formats raise
+  ``UnsupportedPrimaryFormatError``. ``write_primary()`` validates primary
+  records and writes them in ascending ID order. The legacy
+  ``write(..., primary=True)`` option is deprecated and emits ``FutureWarning``;
+  use ``write_primary()`` instead.
 - Loads return an ID-indexed dictionary. Every record must have a valid, unique
   string ``ID``; missing and duplicate IDs raise ``MissingRecordIDError`` and
   ``DuplicateRecordIDError``, respectively. The API does not generate IDs or

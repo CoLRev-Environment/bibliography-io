@@ -100,6 +100,8 @@ returns the number of raw records in a file.
 
 .. autofunction:: bibliography_io.write
 
+.. autofunction:: bibliography_io.write_primary
+
 .. autofunction:: bibliography_io.to_string
 
 .. autofunction:: bibliography_io.load_df

@@ -30,19 +30,19 @@ across the inputs; direct merging retains the existing IDs.
 
 .. code-block:: python
 
-   from bibliography_io import load, load_primary, write
+   from bibliography_io import load, load_primary, write, write_primary
 
    # Raw data: ingest search results from different sources.
    records = {}
    records.update(load("provider_a.ris", format="ris"))
    records.update(load("provider_b.ris", format="ris"))
    records.update(load("provider_c.csv", format="csv"))
-   write(records, path="primary.bib", primary=True)
+   write_primary(records, path="primary.bib")
 
    # Primary data: process records for the main review.
    records = load_primary("primary.bib")
    # Screen records, extract data, and update the records as needed.
-   write(records, path="primary.bib", primary=True)
+   write_primary(records, path="primary.bib")
 
    # Export: create reports or files for other software.
    write(records, path="review-report.xlsx")
@@ -54,7 +54,7 @@ details, :doc:`primary_data/bibtex` for the primary-data contract, and
 
 Search-result files are typically ingested once: ``load(..., format=...)``
 normalizes supported formats into a common, ID-keyed record structure. After
-ingestion, use ``load_primary()`` and ``write(..., primary=True)`` for the review
+ingestion, use ``load_primary()`` and ``write_primary()`` for the review
 workflow; use regular ``write()`` for exports.
 
 .. toctree::
