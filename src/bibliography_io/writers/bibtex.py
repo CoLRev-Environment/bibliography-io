@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from typing import Any
 
 from ..exceptions import SerializationError
@@ -80,29 +81,37 @@ def _origin_values(value: list[Any]) -> list[str]:
     return origins
 
 
-def _brace_scalar(value: Any) -> str:
-    if isinstance(value, (dict, list, tuple, set)):
-        raise SerializationError(f"Cannot write non-scalar BibTeX value: {value!r}")
-    text = str(value)
-    depth, escaped = 0, False
-    for char in text:
+def _escape_unbalanced_braces(text: str) -> tuple[str, int]:
+    """Backslash-escape braces without a partner; balanced groups are kept."""
+    open_positions: list[int] = []
+    stray_positions: set[int] = set()
+    escaped = False
+    for position, char in enumerate(text):
         if not escaped:
             if char == "{":
-                depth += 1
+                open_positions.append(position)
             elif char == "}":
-                depth -= 1
-                if depth < 0:
-                    raise SerializationError(
-                        f"Cannot write BibTeX value with unbalanced braces: {value!r}"
-                    )
+                if open_positions:
+                    open_positions.pop()
+                else:
+                    stray_positions.add(position)
         escaped = char == "\\" and not escaped
-        if char != "\\":
-            escaped = False
-    if depth:
-        raise SerializationError(
-            f"Cannot write BibTeX value with unbalanced braces: {value!r}"
-        )
-    return "{" + text + "}"
+    stray_positions.update(open_positions)
+    if not stray_positions:
+        return text, 0
+    escaped_text = "".join(
+        "\\" + char if position in stray_positions else char
+        for position, char in enumerate(text)
+    )
+    return escaped_text, len(stray_positions)
+
+
+def _brace_scalar(value: Any) -> tuple[str, int]:
+    """Wrap a scalar in braces, returning the number of escaped stray braces."""
+    if isinstance(value, (dict, list, tuple, set)):
+        raise SerializationError(f"Cannot write non-scalar BibTeX value: {value!r}")
+    text, escaped_count = _escape_unbalanced_braces(str(value))
+    return "{" + text + "}", escaped_count
 
 
 def _validate_delimited_text(value: Any, *, field: str) -> str:
@@ -175,6 +184,7 @@ def write_bibtex(
     entries = []
     for record in records.values():
         fields = []
+        escaped_fields = []
         ordered_fields = record.items()
         if sort_fields:
             ordered_fields = sorted(
@@ -240,9 +250,18 @@ def write_bibtex(
                 )
                 value = "{" + ("\n" + " " * 36).join(values) + "}"
             else:
-                value = _brace_scalar(value)
+                value, escaped_count = _brace_scalar(value)
+                if escaped_count:
+                    escaped_fields.append(key)
             padding = " " * max(0, 28 - len(key))
             fields.append(f",\n   {key} {padding} = {value}")
+        if escaped_fields:
+            warnings.warn(
+                f"Escaped unbalanced braces in BibTeX record {record['ID']!r} "
+                f"(fields: {', '.join(escaped_fields)})",
+                UserWarning,
+                stacklevel=2,
+            )
         entries.append(
             f"@{record['ENTRYTYPE']}{{{record['ID']}" + "".join(fields) + ",\n}"
         )

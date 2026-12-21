@@ -166,6 +166,25 @@ def test_primary_update_converts_enum_field_values(tmp_path: Path) -> None:
     assert records["one"]["review_state"] is _RecordState.NUMERIC_STATE
 
 
+def test_primary_writer_escapes_unbalanced_braces_and_warns(tmp_path: Path) -> None:
+    records = {
+        "id_0006185": {
+            "ID": "id_0006185",
+            "ENTRYTYPE": "article",
+            "title": "The {RISK} pathway",
+            "abstract": "ischaemia {remote ischaemic preconditioning RIPC)",
+        }
+    }
+    output = tmp_path / "primary.bib"
+
+    with pytest.warns(UserWarning, match=r"'id_0006185' \(fields: abstract\)"):
+        write_primary(records, path=output)
+
+    loaded = bibio.load_primary(output)["id_0006185"]
+    assert loaded["abstract"] == r"ischaemia \{remote ischaemic preconditioning RIPC)"
+    assert loaded["title"] == "The {RISK} pathway"
+
+
 def test_primary_round_trips_preserve_custom_and_legacy_fields(tmp_path: Path) -> None:
     source = tmp_path / "source.bib"
     source.write_text(

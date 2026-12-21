@@ -8,6 +8,12 @@ Notable changes to bibliography-io are documented here.
 
 - Add JSON writing with generic record and CSL JSON flavors.
 
+### Changed
+
+- Escape unbalanced braces in BibTeX field values and emit a ``UserWarning``
+  naming the affected records and fields, instead of raising
+  ``SerializationError``.
+
 ## 0.5.0 — 2026-12-02
 
 ### Added

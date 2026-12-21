@@ -1,6 +1,7 @@
 """Tests for BibTeX file APIs using format-specific fixtures."""
 
 import logging
+import warnings
 from pathlib import Path
 
 import pytest
@@ -279,12 +280,116 @@ def test_bibtex_writer_preserves_nested_braces(value: str) -> None:
     assert loads_raw(text, format="bib")[0]["journal"] == value
 
 
-@pytest.mark.parametrize("value", ["unmatched }", "unmatched {"])
-def test_bibtex_writer_rejects_unbalanced_braces(value: str) -> None:
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("unmatched {", r"unmatched \{"),
+        ("unmatched }", r"unmatched \}"),
+        ("} closing before opening {", r"\} closing before opening \{"),
+        # Typos from id_0006185 (ldd-full-benchmark/cardiac), where "{" was
+        # typed instead of "(".
+        (
+            "prior to myocardial ischaemia {remote ischaemic preconditioning "
+            "RIPC) or after the onset",
+            r"prior to myocardial ischaemia \{remote ischaemic preconditioning "
+            "RIPC) or after the onset",
+        ),
+        (
+            "effects of RIPC but not RIPost {33.2+/-6% with RIPC+wort. "
+            "18.0+/-3.4% with RIPost+wort",
+            r"effects of RIPC but not RIPost \{33.2+/-6% with RIPC+wort. "
+            "18.0+/-3.4% with RIPost+wort",
+        ),
+        ("{stray before {DNA} group", r"\{stray before {DNA} group"),
+        ("{DNA} group then stray} and {RNA}", r"{DNA} group then stray\} and {RNA}"),
+        ("{{nested} group missing a close", r"\{{nested} group missing a close"),
+        (r"escaped \{ kept, stray { escaped", r"escaped \{ kept, stray \{ escaped"),
+        (r"line break \\{ stray", r"line break \\\{ stray"),
+    ],
+)
+def test_bibtex_writer_escapes_unbalanced_braces(value: str, expected: str) -> None:
+    records = {"id_0006185": {"ENTRYTYPE": "article", "abstract": value}}
+
+    with pytest.warns(UserWarning, match=r"'id_0006185' \(fields: abstract\)"):
+        text = to_string(records, format="bib")
+
+    assert f"{{{expected}}}" in text
+    assert loads_raw(text, format="bib")[0]["abstract"] == expected
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "No braces at all",
+        "The {RISK} pathway and {PI3K-Akt} signalling",
+        "The Journal for {CAPITAL {NESTED} GROUP} easy writing",
+        r"Already escaped \{literal\} braces",
+    ],
+)
+def test_bibtex_writer_does_not_warn_without_unbalanced_braces(value: str) -> None:
     records = {"example": {"ENTRYTYPE": "article", "title": value}}
 
-    with pytest.raises(SerializationError, match="unbalanced braces"):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        text = to_string(records, format="bib")
+
+    assert f"{{{value}}}" in text
+
+
+def test_bibtex_writer_warns_once_per_record_listing_escaped_fields() -> None:
+    records = {
+        "a": {
+            "ENTRYTYPE": "article",
+            "title": "Title {typo",
+            "abstract": "Abstract typo}",
+        },
+        "b": {"ENTRYTYPE": "article", "title": "Balanced {DNA}"},
+        "c": {"ENTRYTYPE": "article", "abstract": "Another {typo"},
+    }
+
+    with pytest.warns(UserWarning) as caught:
         to_string(records, format="bib")
+
+    assert [str(warning.message) for warning in caught] == [
+        "Escaped unbalanced braces in BibTeX record 'a' (fields: title, abstract)",
+        "Escaped unbalanced braces in BibTeX record 'c' (fields: abstract)",
+    ]
+    assert records["a"]["title"] == "Title {typo"
+
+
+def test_escaped_braces_round_trip_without_further_changes() -> None:
+    records = {
+        "id_0006185": {
+            "ENTRYTYPE": "article",
+            "abstract": "ischaemia {remote ischaemic preconditioning RIPC)",
+        }
+    }
+    with pytest.warns(UserWarning, match="id_0006185"):
+        first = to_string(records, format="bib")
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        second = to_string(loads_raw(first, format="bib"), format="bib")
+
+    assert second == first
+
+
+def test_update_escapes_unbalanced_braces(tmp_path: Path) -> None:
+    output = tmp_path / "records.bib"
+    records = {
+        "id_0006185": {
+            "ID": "id_0006185",
+            "ENTRYTYPE": "article",
+            "abstract": "but not RIPost {33.2+/-6% with RIPC+wort",
+        }
+    }
+
+    with pytest.warns(UserWarning, match=r"'id_0006185' \(fields: abstract\)"):
+        update(output, records)
+
+    assert load_raw(output)[0]["abstract"] == (
+        r"but not RIPost \{33.2+/-6% with RIPC+wort"
+    )
 
 
 def test_bibtex_writer_uses_default_colrev_field_order() -> None:

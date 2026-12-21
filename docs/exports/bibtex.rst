@@ -28,6 +28,11 @@ order puts CoLRev metadata, provenance, screening, file, exclusion fields, DOI
 and identifiers first, followed by core bibliographic fields. Field names use a
 fixed 28-character padded column.
 
+Braces without a matching partner, such as a ``{`` typed instead of ``(``, are
+escaped as ``\{`` or ``\}`` so the output remains valid BibTeX. Balanced brace
+groups like ``{DNA}`` and already escaped braces are left unchanged. Each
+affected record triggers a ``UserWarning`` naming the record ID and fields.
+
 Use ``mapping_fields`` and ``list_fields`` for declared structured fields. See
 :ref:`structured-bibtex-fields` in :doc:`../design` for accepted value shapes
 and delimiters. For primary data, use ``write_primary()``; see
