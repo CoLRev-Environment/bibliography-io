@@ -2,10 +2,12 @@
 
 Notable changes to bibliography-io are documented here.
 
-## Unreleased
+## 0.6.0 — 2026-12-21
 
 ### Added
 
+- Add ``write_primary()`` to validate and write ID-keyed primary records as
+  BibTeX.
 - Add JSON writing with generic record and CSL JSON flavors.
 - Map the RIS ``N2`` tag to ``abstract`` when loading with ``load()`` and
   ``loads()``.
@@ -16,10 +18,14 @@ Notable changes to bibliography-io are documented here.
   ``load()`` and ``loads()`` keep the non-empty value. If both are non-empty,
   ``TI`` and ``AB`` take precedence, and a ``UserWarning`` names the record
   when the values differ.
-
 - Escape unbalanced braces in BibTeX field values and emit a ``UserWarning``
   naming the affected records and fields, instead of raising
   ``SerializationError``.
+
+### Deprecated
+
+- ``write(..., primary=True)`` emits a ``FutureWarning``; use
+  ``write_primary()`` instead.
 
 ## 0.5.0 — 2026-12-02
 

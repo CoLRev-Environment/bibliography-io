@@ -77,7 +77,7 @@ jobs:
               assert list(primary_records) == ["wheel_smoke"]
               assert primary_records["wheel_smoke"]["title"] == "Installed wheel"
               primary_path = Path(directory) / "primary.bib"
-              bibliography_io.write(primary_records, path=primary_path, primary=True)
+              bibliography_io.write_primary(primary_records, path=primary_path)
               assert bibliography_io.load_primary(primary_path) == primary_records
 
               markdown = Path(directory) / "references.md"
