@@ -1,6 +1,10 @@
 """Tests for normalized RIS loading."""
 
+import re
+import warnings
 from pathlib import Path
+
+import pytest
 
 from bibliography_io import load, load_raw, loads, write
 from bibliography_io.loaders.ris import load_ris
@@ -25,12 +29,13 @@ def test_default_ris_entrytypes() -> None:
 
 def test_default_ris_common_fields_and_precedence() -> None:
     """Normalize common RIS fields and prefer TI over T1 when both occur."""
-    records = loads(
-        "TY  - JOUR\nID  - test\nTI  - Main title\nT1  - Other title\n"
-        "PY  - 2011\nAU  - Doe, Jane\nAU  - Roe, John\n"
-        "JO  - Main Journal\nDO  - 10.1000/test\nSP  - 10\nEP  - 20\nER  -\n",
-        format="ris",
-    )
+    with pytest.warns(UserWarning, match="different TI and T1 values; using TI"):
+        records = loads(
+            "TY  - JOUR\nID  - test\nTI  - Main title\nT1  - Other title\n"
+            "PY  - 2011\nAU  - Doe, Jane\nAU  - Roe, John\n"
+            "JO  - Main Journal\nDO  - 10.1000/test\nSP  - 10\nEP  - 20\nER  -\n",
+            format="ris",
+        )
     record = records["000001"]
     assert record["title"] == "Main title"
     assert record["year"] == "2011"
@@ -38,6 +43,106 @@ def test_default_ris_common_fields_and_precedence() -> None:
     assert record["journal"] == "Main Journal"
     assert record["doi"] == "10.1000/test"
     assert record["pages"] == "10--20"
+
+
+def test_default_ris_maps_n2_to_abstract() -> None:
+    records = loads("TY  - JOUR\nTI  - A title\nN2  - From N2\nER  -\n", format="ris")
+
+    assert records["000001"] == {
+        "ENTRYTYPE": "article",
+        "ID": "000001",
+        "title": "A title",
+        "abstract": "From N2",
+    }
+
+
+_EQUIVALENT_TAGS = pytest.mark.parametrize(
+    ("preferred", "alternative", "field"),
+    [("TI", "T1", "title"), ("AB", "N2", "abstract")],
+)
+
+
+@_EQUIVALENT_TAGS
+@pytest.mark.parametrize(
+    ("preferred_value", "alternative_value", "expected"),
+    [
+        ("Preferred text", "", "Preferred text"),
+        ("", "Alternative text", "Alternative text"),
+        ("   ", "Alternative text", "Alternative text"),
+        ("Same text", "Same text", "Same text"),
+        ("", "", None),
+    ],
+)
+def test_default_ris_equivalent_tags_prefer_non_empty_value(
+    preferred: str,
+    alternative: str,
+    field: str,
+    preferred_value: str,
+    alternative_value: str,
+    expected: str | None,
+) -> None:
+    text = (
+        f"TY  - JOUR\n{preferred}  - {preferred_value}\n"
+        f"{alternative}  - {alternative_value}\nER  -\n"
+    )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        record = loads(text, format="ris")["000001"]
+
+    assert record.get(field) == expected
+    assert preferred not in record
+    assert alternative not in record
+
+
+@_EQUIVALENT_TAGS
+def test_default_ris_conflicting_equivalent_tags_keep_first_and_warn(
+    preferred: str, alternative: str, field: str
+) -> None:
+    # The alternative tag comes first in the file: precedence is by tag.
+    text = (
+        f"TY  - JOUR\n{alternative}  - Alternative text\n"
+        f"{preferred}  - Preferred text\nER  -\n"
+    )
+    message = (
+        f"RIS record '000001' has different {preferred} and {alternative} "
+        f"values; using {preferred}"
+    )
+
+    with pytest.warns(UserWarning, match=re.escape(message)):
+        record = loads(text, format="ris")["000001"]
+
+    assert record[field] == "Preferred text"
+    assert alternative not in record
+
+
+def test_load_ris_equivalent_tags_fixture() -> None:
+    with pytest.warns(UserWarning) as caught:
+        records = load(DATA / "equivalent_tags.ris")
+
+    assert {
+        record_id: (record.get("title"), record.get("abstract"))
+        for record_id, record in records.items()
+    } == {
+        "000001": ("Title from TI", "Abstract from AB"),
+        "000002": ("Title from T1", "Abstract from N2"),
+        "000003": (
+            "Title from T1 when TI is empty",
+            "Abstract from N2 when AB is empty",
+        ),
+        "000004": (
+            "Title from TI when T1 is empty",
+            "Abstract from AB when N2 is empty",
+        ),
+        "000005": ("Identical title", "Identical abstract"),
+        "000006": ("Conflicting title from TI", "Conflicting abstract from AB"),
+    }
+    assert [str(warning.message) for warning in caught] == [
+        "RIS record '000006' has different TI and T1 values; using TI",
+        "RIS record '000006' has different AB and N2 values; using AB",
+    ]
+    for record in records.values():
+        assert not {"TI", "T1", "AB", "N2"} & set(record)
 
 
 def test_load_ris_fixtures() -> None:

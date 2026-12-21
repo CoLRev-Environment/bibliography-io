@@ -7,8 +7,15 @@ Notable changes to bibliography-io are documented here.
 ### Added
 
 - Add JSON writing with generic record and CSL JSON flavors.
+- Map the RIS ``N2`` tag to ``abstract`` when loading with ``load()`` and
+  ``loads()``.
 
 ### Changed
+
+- When a RIS record contains both ``TI`` and ``T1`` or both ``AB`` and ``N2``,
+  ``load()`` and ``loads()`` keep the non-empty value. If both are non-empty,
+  ``TI`` and ``AB`` take precedence, and a ``UserWarning`` names the record
+  when the values differ.
 
 - Escape unbalanced braces in BibTeX field values and emit a ``UserWarning``
   naming the affected records and fields, instead of raising

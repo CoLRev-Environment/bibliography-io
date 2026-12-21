@@ -1,6 +1,7 @@
 """Tests for RIS loading and writing against repository fixtures."""
 
 import json
+import warnings
 from pathlib import Path
 
 import pytest
@@ -42,6 +43,21 @@ def test_ris_type_tag_is_preserved_in_raw_mode(tmp_path: Path) -> None:
 
     assert raw == [{"TY": "CONF", "ID": "conf-one", "TI": "Conference paper"}]
     assert "ENTRYTYPE" not in raw[0]
+
+
+def test_ris_equivalent_tags_are_preserved_in_raw_mode() -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        raw = load_raw(DATA / "equivalent_tags.ris")
+
+    assert raw[1] == {"TY": "JOUR", "T1": "Title from T1", "N2": "Abstract from N2"}
+    assert raw[5] == {
+        "TY": "JOUR",
+        "T1": "Conflicting title from T1",
+        "TI": "Conflicting title from TI",
+        "N2": "Conflicting abstract from N2",
+        "AB": "Conflicting abstract from AB",
+    }
 
 
 def test_load_ris_type_tag_raw_mode() -> None:

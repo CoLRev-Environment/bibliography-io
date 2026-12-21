@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import warnings
 from typing import Any
 
 from ..exceptions import ParseError
@@ -51,6 +52,34 @@ _RIS_NO_SOURCE_TYPES = {
     "NEWS": "misc",
     "BLOG": "misc",
 }
+# Equivalent tags: a non-empty value wins; if both are non-empty, the first wins.
+_EQUIVALENT_TAGS = (("TI", "T1"), ("AB", "N2"))
+
+
+def _is_blank(value: Any) -> bool:
+    if isinstance(value, list):
+        return all(_is_blank(item) for item in value)
+    return value is None or not str(value).strip()
+
+
+def _resolve_equivalent_tags(record: dict[str, Any], record_id: str) -> None:
+    """Keep one value per equivalent tag pair, warning about conflicting values."""
+    for preferred, alternative in _EQUIVALENT_TAGS:
+        if preferred not in record or alternative not in record:
+            continue
+        preferred_value = record[preferred]
+        alternative_value = record.pop(alternative)
+        if _is_blank(alternative_value):
+            continue
+        if _is_blank(preferred_value):
+            record[preferred] = alternative_value
+        elif preferred_value != alternative_value:
+            warnings.warn(
+                f"RIS record {record_id!r} has different {preferred} and "
+                f"{alternative} values; using {preferred}",
+                UserWarning,
+                stacklevel=2,
+            )
 
 
 def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -72,12 +101,15 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
         "UR": "url",
         "SN": "issn",
         "AB": "abstract",
+        "N2": "abstract",
         "KW": "keywords",
         "PB": "publisher",
     }
     for index, record in enumerate(records, start=1):
+        record_id = str(index).zfill(6)
         raw_type = str(record.pop("TY", "")).strip().upper()
         record.setdefault("ENTRYTYPE", _RIS_NO_SOURCE_TYPES.get(raw_type, "misc"))
+        _resolve_equivalent_tags(record, record_id)
         for tag, target in field_map.items():
             if target not in record and tag in record:
                 record[target] = record[tag]
@@ -116,7 +148,7 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
                 record[target] = record.pop(source)
         for key in ("C1", "T3", "AD", "CY", "M3", "ER", "Y2", "DB"):
             record.pop(key, None)
-        record["ID"] = str(index).zfill(6)
+        record["ID"] = record_id
     return records
 
 
