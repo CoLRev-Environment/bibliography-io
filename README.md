@@ -86,17 +86,18 @@ regular `write()` for exports. See the
 
 ### Format support
 
-| Format | Read files | Write files | String APIs |
-| --- | --- | --- | --- |
-| BibTeX (`.bib`) | Yes | Yes | `loads_raw()` / `to_string()` |
-| RIS (`.ris`) | Yes | Yes | `loads_raw()` / `to_string()` |
-| ENL / EndNote (`.enl`) | Yes | Yes | `loads_raw()` / `to_string()` |
-| NBIB (`.nbib`) | Yes | Yes | `loads_raw()` / `to_string()` |
-| JSON (`.json`) | Yes | Yes | `loads_raw()` / `to_string()` |
-| CSV (`.csv`) | Yes | Yes | `loads_raw()` / `to_string()` |
-| Excel (`.xls`, `.xlsx`) | Yes | Yes | File APIs only |
-| Markdown (`.md`) | Yes (`markdown` extra) | Yes (tables) | `loads_raw()` / `to_string()` |
-| XML: EndNote, PubMed, MODS (`.xml`) | Yes | No | `loads_raw()` |
+Each format can be loaded and written unless noted otherwise.
+
+- BibTeX (`.bib`)
+- RIS (`.ris`)
+- ENL / EndNote (`.enl`)
+- EndNote tagged text (`.txt`) — load only
+- NBIB (`.nbib`)
+- JSON (`.json`)
+- CSV (`.csv`)
+- Excel (`.xls`, `.xlsx`) — requires `pip install bibliography-io[excel]`; `.xls` is load only
+- Markdown (`.md`) — loading requires `pip install bibliography-io[markdown]`; writing produces tables
+- XML: EndNote, PubMed, MODS (`.xml`) — load only
 
 Markdown table writing is built into bibliography-io.
 Markdown reference-list parsing requires the optional Markdown extra and a
