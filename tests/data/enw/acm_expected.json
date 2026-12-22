@@ -1,0 +1,38 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "inproceedings",
+    "title": "Designing Example Systems",
+    "author": "Garcia, Ana and Kim, Soo",
+    "booktitle": "Proceedings of the 2023 Example Conference on Human Factors",
+    "series": "EXC '23",
+    "year": "2023",
+    "date": "2023-04-19",
+    "publisher": "Association for Computing Machinery",
+    "address": "New York, NY, USA",
+    "isbn": "9781450300002",
+    "url": "https://doi.org/10.1145/0000000.0000001",
+    "doi": "10.1145/0000000.0000001",
+    "pages": "1–12",
+    "keywords": "user study; example systems",
+    "abstract": "We report on a study of example systems."
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "article",
+    "title": "Example Methods for Computing Reviews",
+    "author": "Patel, Ravi",
+    "journal": "ACM Computing Surveys",
+    "volume": "56",
+    "number": "2",
+    "pages": "1–30",
+    "issn": "0360-0300",
+    "year": "2023",
+    "publisher": "Association for Computing Machinery",
+    "address": "New York, NY, USA",
+    "url": "https://doi.org/10.1145/0000000.0000002",
+    "doi": "10.1145/0000000.0000002",
+    "keywords": "systematic review",
+    "abstract": "A survey of example methods."
+  }
+}

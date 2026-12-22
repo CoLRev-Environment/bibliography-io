@@ -92,6 +92,7 @@ Each format can be loaded and written unless noted otherwise.
 - BibTeX (`.bib`)
 - RIS (`.ris`)
 - ENL / EndNote (`.enl`)
+- EndNote import (`.enw`) — load only
 - EndNote tagged text (`.txt`) — load only
 - NBIB (`.nbib`)
 - JSON (`.json`)

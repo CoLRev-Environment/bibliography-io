@@ -11,6 +11,7 @@ UNSUPPORTED_PRIMARY_FORMATS = (
     "nbib",
     "ris",
     "enl",
+    "enw",
     "txt",
     "md",
     "csv",

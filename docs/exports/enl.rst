@@ -22,5 +22,5 @@ The writer emits supported EndNote tags.
 
 Repeated authors and keywords are written as repeated tags. Unknown fields are
 skipped with a warning. Records are sorted by ID by default; use
-``sort_by_id=False`` to preserve input order. EndNote tagged text (``.txt``) is
-read-only; see :doc:`../raw_data/endnote`.
+``sort_by_id=False`` to preserve input order. EndNote import (``.enw``) and
+tagged text (``.txt``) are read-only; see :doc:`../raw_data/endnote`.

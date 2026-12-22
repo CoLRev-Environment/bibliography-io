@@ -1,0 +1,35 @@
+[
+  {
+    "0": "Journal Article",
+    "T": "Effects of example interventions on outcomes",
+    "A": [
+      "Doe, Jane",
+      "Smith, John A"
+    ],
+    "J": "Journal of Examples",
+    "V": "12",
+    "N": "3",
+    "P": "101-115",
+    "@": "1234-5678",
+    "D": "2024",
+    "I": "Example Publishing"
+  },
+  {
+    "0": "Conference Proceedings",
+    "T": "A conference paper title",
+    "A": [
+      "Nguyen, Thi",
+      "Lee, Min"
+    ],
+    "B": "Proceedings of the Example Conference",
+    "P": "1-10",
+    "D": "2021"
+  },
+  {
+    "0": "Book",
+    "T": "Handbook of example methods",
+    "A": "Brown, Chris",
+    "D": "2022",
+    "I": "Example Press"
+  }
+]

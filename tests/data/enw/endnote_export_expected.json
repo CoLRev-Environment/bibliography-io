@@ -1,0 +1,42 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "incollection",
+    "author": "Lee, Min and Garcia, Ana",
+    "editor": "Brown, Chris and White, Dana",
+    "title": "Methods for example reviews",
+    "booktitle": "Handbook of Example Methods",
+    "series": "Example Methods Series",
+    "edition": "2",
+    "section": "3",
+    "year": "2022",
+    "date": "Mar 2022",
+    "address": "Example City",
+    "publisher": "Example Press",
+    "isbn": "978-0-00-000000-2",
+    "pages": "45-67",
+    "keywords": "review methods; example studies; evidence synthesis",
+    "abstract": "First paragraph of the abstract.\nSecond paragraph, reporting a 50% reduction.",
+    "author_address": "Department of Examples, Example University",
+    "accession_number": "000123456700001",
+    "database_name": "Example Database",
+    "database_provider": "Example Provider",
+    "short_title": "Example review methods",
+    "language": "English",
+    "note": "Imported from an example library.",
+    "file_attachments": "internal-pdf://0123456789/lee2022.pdf"
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "phdthesis",
+    "author": "Nguyen, Thi",
+    "title": "A thesis on example methods",
+    "year": "2020",
+    "publisher": "Example University",
+    "address": "Example City",
+    "type_of_work": "Ph.D. thesis",
+    "custom1": "Custom value",
+    "access_date": "2024-05-01",
+    "last_modified_date": "2024-05-02"
+  }
+}

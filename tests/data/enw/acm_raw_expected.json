@@ -1,0 +1,42 @@
+[
+  {
+    "0": "Conference Paper",
+    "T": "Designing Example Systems",
+    "A": [
+      "Garcia, Ana",
+      "Kim, Soo"
+    ],
+    "B": "Proceedings of the 2023 Example Conference on Human Factors",
+    "S": "EXC '23",
+    "D": "2023",
+    "8": "2023-04-19",
+    "I": "Association for Computing Machinery",
+    "C": "New York, NY, USA",
+    "@": "9781450300002",
+    "U": "https://doi.org/10.1145/0000000.0000001",
+    "R": "10.1145/0000000.0000001",
+    "P": "1–12",
+    "K": [
+      "user study",
+      "example systems"
+    ],
+    "X": "We report on a study of example systems."
+  },
+  {
+    "0": "Journal Article",
+    "T": "Example Methods for Computing Reviews",
+    "A": "Patel, Ravi",
+    "J": "ACM Computing Surveys",
+    "V": "56",
+    "N": "2",
+    "P": "1–30",
+    "@": "0360-0300",
+    "D": "2023",
+    "I": "Association for Computing Machinery",
+    "C": "New York, NY, USA",
+    "U": "https://doi.org/10.1145/0000000.0000002",
+    "R": "10.1145/0000000.0000002",
+    "K": "systematic review",
+    "X": "A survey of example methods."
+  }
+]

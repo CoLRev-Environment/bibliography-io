@@ -43,6 +43,10 @@ def load_string(
             from .enl import load_enl
 
             result = load_enl(string, normalize=False)
+        elif format == "enw":
+            from .enw import load_enw
+
+            result = load_enw(string)
         elif format == "nbib":
             from .nbib import load_nbib
 

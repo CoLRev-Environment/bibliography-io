@@ -1,0 +1,32 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "article",
+    "title": "Effects of example interventions on outcomes",
+    "author": "Doe, Jane and Smith, John A",
+    "journal": "Journal of Examples",
+    "volume": "12",
+    "number": "3",
+    "pages": "101-115",
+    "issn": "1234-5678",
+    "year": "2024",
+    "publisher": "Example Publishing"
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "inproceedings",
+    "title": "A conference paper title",
+    "author": "Nguyen, Thi and Lee, Min",
+    "booktitle": "Proceedings of the Example Conference",
+    "pages": "1-10",
+    "year": "2021"
+  },
+  "000003": {
+    "ID": "000003",
+    "ENTRYTYPE": "book",
+    "title": "Handbook of example methods",
+    "author": "Brown, Chris",
+    "year": "2022",
+    "publisher": "Example Press"
+  }
+}

@@ -33,7 +33,7 @@
   },
   "000003": {
     "ID": "000003",
-    "ENTRYTYPE": "proceedings",
+    "ENTRYTYPE": "inproceedings",
     "title": "A conference paper title",
     "author": "Nguyen, Thi",
     "booktitle": "Proceedings of the Example Conference",

@@ -19,6 +19,7 @@ READ_FORMATS = {
     "xls",
     "xlsx",
     "enl",
+    "enw",
     "txt",
     "nbib",
     "json",

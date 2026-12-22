@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from typing import Any
 
 from ..exceptions import ParseError
-from .enl import _ENL_ENTRYTYPE_MAP
+from .enw import _ENW_ENTRYTYPE_MAP
 
 # Presentation markup that is flattened into the text of its parent element.
 _ENDNOTE_INLINE_TAGS = frozenset({"style"})
@@ -319,7 +319,7 @@ def _add_names(record: dict[str, Any], field: str, names: list[str]) -> None:
 def _normalize_endnote(reader: _RecordReader) -> dict[str, Any]:
     """Map an EndNote XML record to bibliography fields."""
     type_names = [_attribute(value, "name") for value in reader.take("ref-type")]
-    entrytype = _ENL_ENTRYTYPE_MAP.get(type_names[0] if type_names else None, "misc")
+    entrytype = _ENW_ENTRYTYPE_MAP.get(type_names[0] if type_names else None, "misc")
     record: dict[str, Any] = {"ENTRYTYPE": entrytype}
     container = {"article": "journal", "book": "series"}.get(entrytype, "booktitle")
     _add(record, "title", reader.texts("titles", "title"))

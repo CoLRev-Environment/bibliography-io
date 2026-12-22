@@ -1,0 +1,40 @@
+%0 Book Section
+%A Lee, Min
+%A Garcia, Ana
+%E Brown, Chris
+%E White, Dana
+%T Methods for example reviews
+%B Handbook of Example Methods
+%S Example Methods Series
+%7 2
+%& 3
+%D 2022
+%8 Mar 2022
+%C Example City
+%I Example Press
+%@ 978-0-00-000000-2
+%P 45-67
+%K review methods
+example studies
+evidence synthesis
+%X First paragraph of the abstract.
+Second paragraph, reporting a 50% reduction.
+%+ Department of Examples, Example University
+%M 000123456700001
+%~ Example Database
+%W Example Provider
+%! Example review methods
+%G English
+%Z Imported from an example library.
+%> internal-pdf://0123456789/lee2022.pdf
+
+%0 Thesis
+%A Nguyen, Thi
+%T A thesis on example methods
+%D 2020/05/01
+%I Example University
+%C Example City
+%9 Ph.D. thesis
+%1 Custom value
+%[ 2024-05-01
+%= 2024-05-02

@@ -112,8 +112,8 @@ EndNote XML
    * - Field
      - Source
    * - ``ENTRYTYPE``
-     - ``ref-type/@name``, using the ENL reference-type mapping; unknown types
-       become ``misc``
+     - ``ref-type/@name``, using the ENW reference-type mapping (see
+       :doc:`endnote`); unknown types become ``misc``
    * - ``title``
      - ``titles/title``
    * - ``author``, ``editor``

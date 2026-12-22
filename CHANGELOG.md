@@ -13,6 +13,13 @@ Notable changes to bibliography-io are documented here.
   ``load()`` and ``loads()`` map each variant to bibliography fields with
   sequential IDs; data without a mapping is dropped and listed in a
   ``UserWarning``.
+- Add loading of EndNote import files (``format="enw"``, ``.enw`` suffix).
+  Raw loading keeps every tag, including punctuation tags such as ``%@``, and
+  joins untagged continuation lines to the previous value with a newline.
+  ``load()`` and ``loads()`` map all documented EndNote tags to readable
+  fields with sequential IDs and map ``Conference Paper`` and
+  ``Conference Proceedings`` to ``inproceedings``. EndNote XML uses the same
+  reference-type mapping.
 
 ### Changed
 
