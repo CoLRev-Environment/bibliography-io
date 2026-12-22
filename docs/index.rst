@@ -23,7 +23,9 @@ Quick example
 
 Search-result files are typically ingested once. Two RIS sources may use
 different field conventions, such as ``TI``/``AU`` or ``T1``/``A1``; ``load()``
-normalizes them along with a CSV export into ID-keyed records. The example
+normalizes them along with a CSV export into ID-keyed records. Some providers
+save RIS exports with a ``.txt`` suffix; pass ``format="ris"``, since ``.txt``
+is otherwise read as EndNote tagged text. The example
 loads each source into its own mapping, combines them, saves the primary
 BibTeX file, reviews it, and exports the results.
 
@@ -33,7 +35,7 @@ BibTeX file, reviews it, and exports the results.
 
    # Raw data: ingest search results from different sources.
    provider_a_records = load("provider_a.ris", format="ris")
-   provider_b_records = load("provider_b.ris", format="ris")
+   provider_b_records = load("provider_b.txt", format="ris")
    provider_c_records = load("provider_c.csv", format="csv")
 
    # Resolve duplicate IDs before combining.

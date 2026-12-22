@@ -53,7 +53,7 @@ from bibliography_io import load, load_primary, write, write_primary
 
 # Raw data: ingest search results from different sources.
 provider_a_records = load("provider_a.ris", format="ris")
-provider_b_records = load("provider_b.ris", format="ris")
+provider_b_records = load("provider_b.txt", format="ris")
 provider_c_records = load("provider_c.csv", format="csv")
 
 # Resolve duplicate IDs before combining.
@@ -75,8 +75,10 @@ write(records, path="references.enl")
 ```
 
 Search-result files are typically ingested once. `load(..., format=...)`
-normalizes supported formats into a common, ID-keyed structure. The mappings
-should have unique IDs across sources; dictionary unpacking uses the later
+normalizes supported formats into a common, ID-keyed structure. Some providers
+save RIS exports with a `.txt` suffix; pass `format="ris"`, since `.txt` is
+otherwise read as EndNote tagged text. The mappings should have unique IDs
+across sources; dictionary unpacking uses the later
 mapping's record if IDs collide. Resolve collisions before writing primary data.
 After ingestion, use `load_primary()` and `write_primary()` for review, and
 regular `write()` for exports. See the
