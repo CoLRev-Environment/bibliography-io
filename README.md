@@ -17,7 +17,8 @@
 These stages have different priorities:
 
 - **Ingestion and normalization adapt source data for processing.** `load()` parses and normalizes supported formats, with optional source-specific rules from installed source adapters.
-- **Primary data management prioritizes efficiency and reproducibility.** Normalized records follow a consistent schema with unique IDs. Frequent reading and writing require efficient dictionary-based access, partial header loading, targeted updates, and deterministic serialization that avoids meaningless Git diffs.
+- **Primary data management prioritizes efficiency and reproducibility.** Normalized records follow a consistent schema with unique IDs.
+  Frequent reading and writing require efficient dictionary-based access, partial header loading, targeted updates, and deterministic serialization that avoids meaningless Git diffs.
 
 Accordingly, `bibliography-io` distinguishes ingestion and primary-data interfaces:
 
@@ -95,18 +96,16 @@ Each format can be loaded and written unless noted otherwise.
 - NBIB (`.nbib`)
 - JSON (`.json`)
 - CSV (`.csv`)
+- XML: EndNote, PubMed, MODS (`.xml`) — load only
+
+Formats requiring extra dependencies:
+
 - Excel (`.xls`, `.xlsx`) — requires `pip install bibliography-io[excel]`; `.xls` is load only
 - Markdown (`.md`) — loading requires `pip install bibliography-io[markdown]`; writing produces tables
-- XML: EndNote, PubMed, MODS (`.xml`) — load only
 
 Markdown table writing is built into bibliography-io.
 Markdown reference-list parsing requires the optional Markdown extra and a
 GROBID service started by the caller. See the [Load Markdown guide](https://colrev-environment.github.io/bibliography-io/raw_data/markdown.html) for setup instructions.
-
-JSON writing supports two flavors. The default `json_flavor="records"` writes a
-JSON array of record objects. Use `json_flavor="csl"` to write CSL JSON, mapping
-common bibliography fields to CSL variables and preserving fields without a
-direct CSL mapping in the CSL `custom` object.
 
 See the [documentation](https://colrev-environment.github.io/bibliography-io/)
 for installation details, usage examples, and the generated API reference.
@@ -120,16 +119,25 @@ for test, lint, and documentation build instructions.
 
 The following libraries support additional bibliographic formats, conversion workflows, and reference extraction:
 
-- [**BibtexParser**](https://github.com/sciunto-org/python-bibtexparser) — A lightweight, actively maintained library for reading, writing, and modifying `.bib` files. Supports customizable parsing, field transformations, and BibTeX writing. Best suited for general-purpose BibTeX processing.
-- [**Pybtex**](https://pybtex.org/) — A bibliography processing library that supports BibTeX parsing, citation formatting, and conversion between bibliography formats. Provides extensible formatting styles and output formats such as LaTeX, HTML, and plain text. Best suited for generating formatted references.
-- [**biblib**](https://pypi.org/project/biblib/) — A library for managing bibliographic databases, including merging entries, accessing metadata, and retrieving references using DOI or ISBN identifiers. Useful for building custom bibliography management workflows, although its last PyPI release was in 2018.
-- [**rispy**](https://github.com/MrTango/rispy) — A lightweight Python library for reading and writing RIS files. Supports configurable tag mappings and custom parsers/writers. Best suited for standalone RIS processing.
-- [**pybtexris**](https://pypi.org/project/pybtexris/) — A Pybtex plugin for reading RIS files and converting them into formats such as BibTeX. Also supports bibliography formatting through Pybtex.
-- [**pybtexnbib**](https://pypi.org/project/pybtexnbib/) — A Pybtex plugin for parsing PubMed/MEDLINE (`.nbib`) files. Useful for integrating PubMed references into BibTeX and other bibliography workflows.
+- [**BibtexParser**](https://github.com/sciunto-org/python-bibtexparser) — A lightweight, actively maintained library for reading, writing, and modifying `.bib` files.
+  Supports customizable parsing, field transformations, and BibTeX writing. Best suited for general-purpose BibTeX processing.
+- [**Pybtex**](https://pybtex.org/) — A bibliography processing library that supports BibTeX parsing, citation formatting, and conversion between bibliography formats.
+  Provides extensible formatting styles and output formats such as LaTeX, HTML, and plain text. Best suited for generating formatted references.
+- [**biblib**](https://pypi.org/project/biblib/) — A library for managing bibliographic databases, including merging entries, accessing metadata, and retrieving references using DOI or ISBN identifiers.
+  Useful for building custom bibliography management workflows, although its last PyPI release was in 2018.
+- [**rispy**](https://github.com/MrTango/rispy) — A lightweight Python library for reading and writing RIS files. Supports configurable tag mappings and custom parsers/writers.
+  Best suited for standalone RIS processing.
+- [**pybtexris**](https://pypi.org/project/pybtexris/) — A Pybtex plugin for reading RIS files and converting them into formats such as BibTeX.
+  Also supports bibliography formatting through Pybtex.
+- [**pybtexnbib**](https://pypi.org/project/pybtexnbib/) — A Pybtex plugin for parsing PubMed/MEDLINE (`.nbib`) files.
+  Useful for integrating PubMed references into BibTeX and other bibliography workflows.
 - [**nbib**](https://pypi.org/project/nbib/) - A parser of nbib citation formats.
-- [**endnote-utils**](https://pypi.org/project/endnote-utils/) — A utility for converting EndNote XML and RIS records to CSV, JSON, and Excel formats. Also provides command-line tools for bibliographic data processing.
-- [**Biopython (Bio.Medline)**](https://biopython.org/) — Provides parsers for MEDLINE-formatted records, including PubMed exports. Best suited for biomedical literature processing.
-- [**pubmed-parser**](https://github.com/titipata/pubmed_parser) — A Python library for extracting structured metadata from PubMed and PubMed Central XML datasets. Particularly useful for large-scale biomedical literature analysis.
+- [**endnote-utils**](https://pypi.org/project/endnote-utils/) — A utility for converting EndNote XML and RIS records to CSV, JSON, and Excel formats.
+  Also provides command-line tools for bibliographic data processing.
+- [**Biopython (Bio.Medline)**](https://biopython.org/) — Provides parsers for MEDLINE-formatted records, including PubMed exports.
+  Best suited for biomedical literature processing.
+- [**pubmed-parser**](https://github.com/titipata/pubmed_parser) — A Python library for extracting structured metadata from PubMed and PubMed Central XML datasets.
+  Particularly useful for large-scale biomedical literature analysis.
 
 ## License
 
