@@ -38,8 +38,8 @@ applies when writing with ``write_primary()``. See the
 
 Primary writes validate records and sort them by ID. The legacy
 ``write(..., primary=True)`` option is deprecated and emits ``FutureWarning``;
-use ``write_primary()`` instead. To analyze primary records as a DataFrame, see
-:doc:`pandas`. For BibTeX output options, see :doc:`../exports/bibtex`.
+use ``write_primary()`` instead. For BibTeX output options, see
+:doc:`../exports/bibtex`.
 
 .. _structured-bibtex-fields:
 
@@ -104,3 +104,40 @@ Only fields explicitly declared with ``mapping_fields`` or ``list_fields`` may
 contain mapping/list values when writing BibTeX. Undeclared mappings, lists,
 tuples, and sets raise ``SerializationError``. Values that cannot be represented
 with the provenance delimiters raise ``SerializationError``.
+
+.. _primary-dataframes:
+
+pandas DataFrames
+-----------------
+
+``load_primary_df()`` loads primary records into a pandas DataFrame, for
+example to summarize screening decisions or compare fields across records. The
+DataFrame is a view of the primary data: records remain stored in BibTeX and
+are changed with ``load_primary()`` and ``write_primary()``.
+
+pandas is provided by the optional ``excel`` extra:
+
+.. code-block:: console
+
+   python -m pip install "bibliography-io[excel]"
+
+Without pandas, ``load_primary_df()`` raises
+``OptionalBackendUnavailableError``.
+
+.. code-block:: python
+
+   from bibliography_io import load_primary_df
+
+   df = load_primary_df("primary.bib", list_fields=["colrev_origin"])
+   df["ENTRYTYPE"].value_counts()
+
+Rows are indexed by record ID, and each field becomes a column, including
+``ID`` and ``ENTRYTYPE``. ``load_primary_df()`` accepts the same options as
+``load_primary()``, including ``header_only``. Fields declared with
+``mapping_fields`` or ``list_fields`` keep their dictionary or list values in
+the DataFrame cells; see :ref:`structured-bibtex-fields`.
+
+Fields that a record does not contain are ``NaN`` in the DataFrame. Because
+``write_primary()`` requires string values for ordinary fields, do not pass
+DataFrame rows back for writing; load and save records with ``load_primary()``
+and ``write_primary()`` instead.

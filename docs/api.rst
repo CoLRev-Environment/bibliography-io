@@ -96,7 +96,7 @@ DataFrame helpers
 -----------------
 
 ``load_primary_df()`` loads primary records into a pandas DataFrame indexed by
-record ID; see :doc:`primary_data/pandas`. ``get_nr_records()`` returns the
+record ID; see :ref:`primary-dataframes`. ``get_nr_records()`` returns the
 number of raw records in a file.
 
 .. autofunction:: bibliography_io.load_primary
