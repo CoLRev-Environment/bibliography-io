@@ -1,5 +1,5 @@
 .. figure:: _static/bibliography_io_logo.png
-   :width: 400
+   :width: 300
    :align: center
    :alt: bibliography-io logo
 
@@ -25,9 +25,11 @@ bibliography-io
    :target: https://github.com/CoLRev-Environment/bibliography-io/actions/workflows/docs.yml
    :alt: Documentation
 
-``bibliography-io`` provides standalone APIs for loading and writing
-bibliographic records. Using the base installation does not require CoLRev or
-GROBID.
+``bibliography-io`` loads and writes bibliographic records for literature
+reviews. It ingests search results from heterogeneous formats into a common,
+ID-keyed record structure, then manages the resulting primary records in a
+controlled format with efficient, deterministic reading and writing. The base
+installation has zero dependencies.
 
 Installation
 ------------
@@ -38,9 +40,8 @@ Install the base bibliography-io package with:
 
    python -m pip install bibliography-io
 
-Optional Markdown/GROBID instructions: :doc:`raw_data/markdown`. Excel and
-pandas instructions: :doc:`raw_data/excel`, :doc:`exports/excel`, and
-:doc:`api`.
+Additional instructions are available for :doc:`Markdown <raw_data/markdown>`
+and :doc:`Excel <raw_data/excel>`.
 
 Quick example
 -------------
@@ -79,14 +80,39 @@ BibTeX file, reviews it, and exports the results.
    write(records, path="review-report.xlsx")
    write(records, path="references.enl")
 
-See :doc:`raw_data/ris` and :doc:`raw_data/csv` for format-specific loading
-details, :doc:`primary_data/bibtex` for the primary-data contract, and
-:doc:`exports/excel` and :doc:`exports/enl` for output details.
+See the navigation for details on loading raw data, handling primary data, and
+writing exports.
 
-Search-result files are typically ingested once: ``load(..., format=...)``
-normalizes supported formats into a common, ID-keyed record structure. After
-ingestion, use ``load_primary()`` and ``write_primary()`` for the review
-workflow; use regular ``write()`` for exports.
+Design philosophy
+-----------------
+
+Literature searches return bibliographic records in many raw formats, which
+must be ingested before the review can proceed. These raw data are
+heterogeneous even within the same file type or extension, as search systems
+use different field tags, syntax versions, and conventions. Separate libraries
+exist for individual formats, but each produces a slightly different record
+structure and adds its own dependency.
+
+``bibliography-io`` aims to support as many bibliographic formats as possible
+in a single package with zero mandatory dependencies, normalizing all of them
+into the common record structure used for primary data. Formats that need
+specialized backends, such as Excel, are available as optional extras.
+
+- **Robust ingestion (raw data):** ``load()`` handles variation across search
+  systems and normalizes records into the common record structure. Source
+  extensions (``source=...``) can adapt preprocessing and normalization to
+  specific search systems; see :doc:`source_extensions`.
+- **Strict processing (primary data):** Primary data starts once ingestion is
+  complete, when normalized records have unique IDs and are saved with
+  ``write_primary()``. It is the curated dataset of a literature review,
+  maintained through deduplication, screening, data extraction, and synthesis.
+  ``load_primary()`` and ``write_primary()`` are optimized for frequent reads
+  and writes, enforce unique IDs and a controlled format, and serialize
+  deterministically to avoid meaningless Git diffs.
+- **Interoperable export:** ``write()`` produces files in formats that other
+  software can import.
+
+See :doc:`design` for details.
 
 .. toctree::
    :hidden:
