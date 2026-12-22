@@ -30,7 +30,8 @@ repeated values.
    from_text = loads_raw("%0 Journal Article\n%T Example", format="enl")
 
 Repeated tags such as ``%A`` appear as lists in raw records. Normalized loading
-maps known reference types and field codes.
+maps known reference types and field codes and assigns sequential IDs
+(``000001``, ``000002``, ...).
 
 EndNote tagged text (``.txt``)
 ------------------------------
@@ -56,6 +57,7 @@ with normalization rules distinct from ENL.
    normalized = load("references.txt")
    from_text = loads_raw("%0 Journal Article\n%T Example", format="txt")
 
-Normalized loading maps ``%T`` and ``%A`` to bibliography fields. The ``%0``
+Normalized loading maps ``%T`` and ``%A`` to bibliography fields and assigns
+sequential IDs (``000001``, ``000002``, ...). The ``%0``
 reference type is retained as a normalized ``type`` field and ``%8`` maps to
 ``date``. Writing is unsupported; for ENL output, see :doc:`../exports/enl`.

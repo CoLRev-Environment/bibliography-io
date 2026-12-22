@@ -14,6 +14,15 @@ Notable changes to bibliography-io are documented here.
   sequential IDs; data without a mapping is dropped and listed in a
   ``UserWarning``.
 
+### Changed
+
+- ``load()`` and ``loads()`` assign sequential IDs (``000001``, ``000002``,
+  ...) to NBIB and EndNote tagged-text (``.txt``) records instead of raising
+  ``MissingRecordIDError``.
+- ENL and Markdown records receive zero-padded IDs (``000001``, ``000002``,
+  ...) instead of ``1``, ``2``, ..., matching RIS, CSV, Excel, and XML. Code
+  that looks up these records by ID must use the new IDs.
+
 ## 0.6.0 — 2026-12-21
 
 ### Added

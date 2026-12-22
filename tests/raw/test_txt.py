@@ -35,6 +35,7 @@ def test_txt_mapping_keeps_its_own_reference_type_semantics() -> None:
 
     assert normalize_without_source(records) == [
         {
+            "ID": "000001",
             "ENTRYTYPE": "article",
             "type": "journal_article",
             "title": "A title",

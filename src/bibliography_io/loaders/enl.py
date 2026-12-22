@@ -52,7 +52,7 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
             if source in record:
                 record[target] = record.pop(source)
         record.pop("type", None)
-        record.setdefault("ID", str(index))
+        record.setdefault("ID", str(index).zfill(6))
     return records
 
 

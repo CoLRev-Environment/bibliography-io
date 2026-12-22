@@ -26,5 +26,6 @@ joined to the preceding value.
    from_text = loads_raw("PMID- 12345678\nTI  - Example\nER  -", format="nbib")
 
 Repeated tags such as ``AU``, ``OT``, and ``PT`` appear as lists in raw
-records. Normalized loading maps known PubMed tags to bibliography fields. See
-:doc:`../exports/nbib` for serialization and field support.
+records. Normalized loading maps known PubMed tags to bibliography fields and
+assigns sequential IDs (``000001``, ``000002``, ...); the PMID is kept in the
+``pmid`` field. See :doc:`../exports/nbib` for serialization and field support.

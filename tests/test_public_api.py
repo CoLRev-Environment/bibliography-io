@@ -170,9 +170,11 @@ def test_source_normalized_loaders_require_unique_ids(
         )
 
 
-def test_txt_uses_generic_normalization() -> None:
-    with pytest.raises(bibio.MissingRecordIDError):
-        bibio.loads("%T A tagged title\n", format="txt")
+def test_txt_assigns_sequential_ids() -> None:
+    assert bibio.loads("%T A tagged title\n\n%T Another title\n", format="txt") == {
+        "000001": {"ENTRYTYPE": "article", "ID": "000001", "title": "A tagged title"},
+        "000002": {"ENTRYTYPE": "article", "ID": "000002", "title": "Another title"},
+    }
 
 
 def test_load_normalizes_json_field_values_to_strings(tmp_path: Path) -> None:

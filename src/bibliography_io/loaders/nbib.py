@@ -49,7 +49,7 @@ def _append_normalized_value(record: dict[str, Any], key: str, value: Any) -> No
 
 def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Map PubMed tags while preserving unrecognized tags."""
-    for record in records:
+    for index, record in enumerate(records, start=1):
         for tag in list(record):
             value = record.pop(tag)
             if tag == "ENTRYTYPE":
@@ -69,6 +69,7 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
                 if tag == "AID":
                     value = _remove_doi_qualifier(value)
             _append_normalized_value(record, target, value)
+        record.setdefault("ID", str(index).zfill(6))
     return records
 
 

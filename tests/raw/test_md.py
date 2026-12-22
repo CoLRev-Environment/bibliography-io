@@ -185,17 +185,17 @@ def test_markdown_loader_uses_grobid_tei(
     }
     assert records == [
         {
-            "ID": "1",
+            "ID": "000001",
             "ENTRYTYPE": "article",
             "title": "First title",
             "author": "First Author",
         },
-        {"ID": "2", "ENTRYTYPE": "book", "title": "Second title"},
+        {"ID": "000002", "ENTRYTYPE": "book", "title": "Second title"},
     ]
 
     normalized = loads(text, format="md")
-    assert list(normalized) == ["1", "2"]
-    assert normalized["1"]["title"] == "First title"
+    assert list(normalized) == ["000001", "000002"]
+    assert normalized["000001"]["title"] == "First title"
 
 
 def test_markdown_loader_works_without_colrev_and_does_not_manage_grobid(
@@ -223,7 +223,7 @@ def test_markdown_loader_works_without_colrev_and_does_not_manage_grobid(
     from bibliography_io.loaders.markdown import load_markdown
 
     assert load_markdown("A citation", location="<string>", normalize=False) == [
-        {"ID": "1", "ENTRYTYPE": "misc", "title": "Parsed"}
+        {"ID": "000001", "ENTRYTYPE": "misc", "title": "Parsed"}
     ]
     assert calls["service_url"] == "http://caller.example:8070"
     assert calls["citations"] == ["A citation"]

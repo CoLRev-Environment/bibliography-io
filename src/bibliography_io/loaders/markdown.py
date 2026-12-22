@@ -105,6 +105,6 @@ def _load_with_grobid(text: str, *, location: str | Path) -> list[dict[str, Any]
     for index, reference in enumerate(document.references(), start=1):
         fields = dict(reference.fields)
         entrytype = fields.pop("entrytype", "misc")
-        record = {"ID": str(index), "ENTRYTYPE": entrytype, **fields}
+        record = {"ID": str(index).zfill(6), "ENTRYTYPE": entrytype, **fields}
         records.append(record)
     return records

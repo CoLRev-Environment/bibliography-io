@@ -1,10 +1,8 @@
 """Tests for normalized NBIB loading."""
 
+import json
 from pathlib import Path
 
-import pytest
-
-import bibliography_io as bibio
 from bibliography_io import load
 from bibliography_io.loaders.nbib import normalize_without_source
 
@@ -12,8 +10,11 @@ DATA = Path(__file__).parents[1] / "data" / "nbib"
 
 
 def test_load_nbib_fixture() -> None:
-    with pytest.raises(bibio.MissingRecordIDError):
-        load(DATA / "load.nbib")
+    records = load(DATA / "load.nbib")
+    expected = json.loads((DATA / "load_expected.json").read_text(encoding="utf-8"))
+
+    assert list(records) == ["000001"]
+    assert list(records.values()) == expected
 
 
 def test_nbib_doi_qualifier_is_removed_during_field_normalization() -> None:

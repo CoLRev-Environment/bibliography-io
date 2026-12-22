@@ -14,8 +14,9 @@ Loading API
 
 Raw loaders return an ordered list of record dictionaries with parser-level
 field names and values (for example, strings, lists, or mappings). They do not
-apply normalization. Markdown loading assigns sequential IDs to parsed GROBID
-references so they remain identifiable as records.
+apply normalization. Markdown loading assigns sequential IDs (``000001``,
+``000002``, ...) to parsed GROBID references so they remain identifiable as
+records.
 
 .. py:function:: bibliography_io.load_raw(path, *, format=None, mapping_fields=(), list_fields=(), missing_ok=False)
 

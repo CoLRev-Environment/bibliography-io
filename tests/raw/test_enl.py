@@ -84,8 +84,8 @@ def test_enl_string_writer_round_trips_supported_fields() -> None:
             "ENTRYTYPE": "article",
         }
     ]
-    assert normalized["1"] == {
-        "ID": "1",
+    assert normalized["000001"] == {
+        "ID": "000001",
         "ENTRYTYPE": "article",
         "title": "An example",
         "author": "One, A. and Two, B.",

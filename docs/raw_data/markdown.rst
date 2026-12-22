@@ -42,5 +42,6 @@ the workflow application that uses it and does not start, stop, or otherwise
 manage the service. The service URL defaults to ``http://localhost:8070``; set
 ``BIBLIOGRAPHY_IO_GROBID_URL`` to use another URL. Missing dependencies raise
 ``OptionalBackendUnavailableError``; an unavailable service raises
-``BackendExecutionError``. Parsed references receive sequential IDs. See
-:doc:`../exports/markdown` for built-in Markdown table output.
+``BackendExecutionError``. Parsed references receive sequential IDs
+(``000001``, ``000002``, ...). See :doc:`../exports/markdown` for built-in
+Markdown table output.

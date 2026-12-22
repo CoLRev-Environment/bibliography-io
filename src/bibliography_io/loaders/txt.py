@@ -35,7 +35,7 @@ def _append_normalized_value(record: dict[str, Any], key: str, value: Any) -> No
 
 def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Map EndNote TXT tags without applying ENL reference-type mappings."""
-    for record in records:
+    for index, record in enumerate(records, start=1):
         for tag in list(record):
             if tag == "ENTRYTYPE":
                 continue
@@ -47,6 +47,7 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
             else:
                 target = _TXT_FIELD_MAP.get(tag, tag)
                 _append_normalized_value(record, target, value)
+        record.setdefault("ID", str(index).zfill(6))
     return records
 
 

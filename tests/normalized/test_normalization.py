@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from bibliography_io import MissingRecordIDError, get_nr_records, load, load_df
+from bibliography_io import get_nr_records, load, load_df
 from bibliography_io import loads, loads_raw, write_string
 from bibliography_io.loaders import load_string
 from bibliography_io.loaders.bibtex import BIBTEX_FIELD_ALIASES
@@ -189,13 +189,13 @@ def test_internal_dispatchers_accept_format_keyword() -> None:
         '[{"ID":"sample","ENTRYTYPE":"misc","title":"Example"}]',
         format="json",
     )
-    with pytest.raises(MissingRecordIDError):
-        load_string("PT  - JOUR\nTI  - Example\n", format="nbib")
+    nbib = load_string("PT  - JOUR\nTI  - Example\n", format="nbib")
     written = write_csv(
         {"example": {"ID": "example", "ENTRYTYPE": "misc", "title": "Example"}}
     )
 
     assert parsed["sample"]["title"] == "Example"
+    assert nbib["000001"]["title"] == "Example"
     assert written.splitlines()[0] == "ID,ENTRYTYPE,title"
 
 
