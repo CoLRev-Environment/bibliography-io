@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<modsCollection xmlns="http://www.loc.gov/mods/v3" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-8.xsd">
+  <mods ID="doe2024">
+    <titleInfo>
+      <title>Effects of Escherichia coli on example outcomes</title>
+      <subTitle>a randomized trial</subTitle>
+    </titleInfo>
+    <name type="personal">
+      <namePart type="given">Jane</namePart>
+      <namePart type="family">Doe</namePart>
+      <role>
+        <roleTerm authority="marcrelator" type="text">author</roleTerm>
+      </role>
+    </name>
+    <name type="personal">
+      <namePart type="given">John A.</namePart>
+      <namePart type="family">Smith</namePart>
+      <role>
+        <roleTerm authority="marcrelator" type="text">author</roleTerm>
+      </role>
+    </name>
+    <typeOfResource>text</typeOfResource>
+    <genre authority="marcgt">journal article</genre>
+    <relatedItem type="host">
+      <titleInfo>
+        <title>Journal of Examples</title>
+      </titleInfo>
+      <originInfo>
+        <issuance>continuing</issuance>
+      </originInfo>
+      <genre authority="marcgt">periodical</genre>
+      <identifier type="issn">1234-5678</identifier>
+      <part>
+        <detail type="volume">
+          <number>12</number>
+        </detail>
+        <detail type="issue">
+          <number>3</number>
+        </detail>
+        <extent unit="pages">
+          <start>101</start>
+          <end>115</end>
+        </extent>
+        <date>2024</date>
+      </part>
+    </relatedItem>
+    <identifier type="doi">10.1234/example.2024.001</identifier>
+    <location>
+      <url usage="primary display">https://example.org/articles/1</url>
+    </location>
+    <abstract>An abstract describing the example study.</abstract>
+    <subject>
+      <topic>bacteria</topic>
+    </subject>
+    <subject>
+      <topic>outcomes</topic>
+    </subject>
+    <language>
+      <languageTerm authority="iso639-2b" type="code">eng</languageTerm>
+    </language>
+  </mods>
+  <mods ID="brown2022">
+    <titleInfo xml:lang="en">
+      <title>Handbook of Example Methods</title>
+    </titleInfo>
+    <titleInfo type="translated" xml:lang="de">
+      <title>Handbuch für Beispielmethoden</title>
+    </titleInfo>
+    <name type="personal">
+      <namePart type="given">Chris</namePart>
+      <namePart type="family">Brown</namePart>
+      <role>
+        <roleTerm authority="marcrelator" type="code">edt</roleTerm>
+      </role>
+    </name>
+    <typeOfResource>text</typeOfResource>
+    <genre authority="marcgt">book</genre>
+    <originInfo>
+      <place>
+        <placeTerm type="text">Example City</placeTerm>
+      </place>
+      <publisher>Example Press</publisher>
+      <dateIssued encoding="w3cdtf">2022</dateIssued>
+      <edition>2</edition>
+      <issuance>monographic</issuance>
+    </originInfo>
+    <identifier type="isbn">978-0-00-000000-2</identifier>
+    <relatedItem type="series" xlink:href="https://example.org/series/methods">
+      <titleInfo>
+        <title>Example Methods Series</title>
+      </titleInfo>
+    </relatedItem>
+  </mods>
+</modsCollection>

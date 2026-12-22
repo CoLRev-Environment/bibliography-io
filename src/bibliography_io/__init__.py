@@ -211,6 +211,11 @@ def _normalize_without_source(
 
         records = format_normalizer(records)
 
+    elif format_name == "xml":
+        from .loaders.xml import normalize_without_source as format_normalizer
+
+        records = format_normalizer(records)
+
     else:
         raise UnsupportedFormatError(
             f"No no-source normalizer is available for {format_name}"

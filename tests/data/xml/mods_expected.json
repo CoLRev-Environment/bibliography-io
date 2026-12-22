@@ -1,0 +1,31 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "article",
+    "title": "Effects of Escherichia coli on example outcomes: a randomized trial",
+    "author": "Doe, Jane and Smith, John A.",
+    "journal": "Journal of Examples",
+    "volume": "12",
+    "number": "3",
+    "pages": "101--115",
+    "year": "2024",
+    "doi": "10.1234/example.2024.001",
+    "issn": "1234-5678",
+    "url": "https://example.org/articles/1",
+    "abstract": "An abstract describing the example study.",
+    "keywords": "bacteria; outcomes",
+    "language": "eng"
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "book",
+    "title": "Handbook of Example Methods",
+    "editor": "Brown, Chris",
+    "year": "2022",
+    "publisher": "Example Press",
+    "address": "Example City",
+    "edition": "2",
+    "isbn": "978-0-00-000000-2",
+    "series": "Example Methods Series"
+  }
+}

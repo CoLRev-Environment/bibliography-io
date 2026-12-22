@@ -1,0 +1,33 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "article",
+    "pmid": "12345678",
+    "title": "Effects of Escherichia coli on example outcomes.",
+    "author": "Doe, Jane and Smith, John A and Example Study Group",
+    "journal": "Journal of examples",
+    "issn": "1234-5678",
+    "volume": "12",
+    "number": "3",
+    "year": "2024",
+    "pages": "101-115",
+    "doi": "10.1234/example.2024.001",
+    "abstract": "BACKGROUND: Example background with CO<sub>2</sub> levels. RESULTS: Outcomes improved by 10<sup>3</sup>-fold.",
+    "keywords": "bacteria; outcomes",
+    "language": "eng"
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "incollection",
+    "pmid": "23456789",
+    "title": "Methods for example reviews",
+    "booktitle": "Handbook of Example Methods",
+    "author": "Lee, Min",
+    "editor": "Brown, Chris",
+    "year": "2022",
+    "publisher": "Example Press",
+    "address": "Example City",
+    "abstract": "An overview of methods for example reviews.",
+    "language": "eng"
+  }
+}

@@ -1,0 +1,138 @@
+[
+  {
+    "database": {
+      "@name": "Review.enl",
+      "@path": "/Users/example/Documents/Review.enl",
+      "#text": "Review.enl"
+    },
+    "source-app": {
+      "@name": "EndNote",
+      "@version": "21.0",
+      "#text": "EndNote"
+    },
+    "rec-number": "1",
+    "foreign-keys": {
+      "key": {
+        "@app": "EN",
+        "@db-id": "a1b2c3d4e5f6g7h8",
+        "@timestamp": "1704067200",
+        "#text": "1"
+      }
+    },
+    "ref-type": {
+      "@name": "Journal Article",
+      "#text": "17"
+    },
+    "contributors": {
+      "authors": {
+        "author": [
+          "Doe, Jane",
+          "Smith, John A."
+        ]
+      }
+    },
+    "titles": {
+      "title": "Effects of Escherichia coli on example outcomes",
+      "secondary-title": "Journal of Examples"
+    },
+    "periodical": {
+      "full-title": "Journal of Examples"
+    },
+    "pages": "101-115",
+    "volume": "12",
+    "number": "3",
+    "keywords": {
+      "keyword": [
+        "bacteria",
+        "outcomes"
+      ]
+    },
+    "dates": {
+      "year": "2024",
+      "pub-dates": {
+        "date": "Mar"
+      }
+    },
+    "isbn": "1234-5678",
+    "urls": {
+      "related-urls": {
+        "url": "https://example.org/articles/1"
+      }
+    },
+    "electronic-resource-num": "10.1234/example.2024.001",
+    "abstract": "Outcomes improved by 10<sup>3</sup>-fold.",
+    "language": "eng"
+  },
+  {
+    "database": {
+      "@name": "Review.enl",
+      "@path": "/Users/example/Documents/Review.enl",
+      "#text": "Review.enl"
+    },
+    "source-app": {
+      "@name": "EndNote",
+      "@version": "21.0",
+      "#text": "EndNote"
+    },
+    "rec-number": "2",
+    "foreign-keys": {
+      "key": {
+        "@app": "EN",
+        "@db-id": "a1b2c3d4e5f6g7h8",
+        "@timestamp": "1704067260",
+        "#text": "2"
+      }
+    },
+    "ref-type": {
+      "@name": "Book Section",
+      "#text": "5"
+    },
+    "contributors": {
+      "authors": {
+        "author": [
+          "Lee, Min",
+          "Garcia, Ana"
+        ]
+      },
+      "secondary-authors": {
+        "author": "Brown, Chris"
+      }
+    },
+    "titles": {
+      "title": "Methods for example reviews",
+      "secondary-title": "Handbook of Example Methods"
+    },
+    "pages": "45-67",
+    "edition": "2",
+    "section": "3",
+    "dates": {
+      "year": "2022"
+    },
+    "pub-location": "Example City",
+    "publisher": "Example Press",
+    "isbn": "978-0-00-000000-2"
+  },
+  {
+    "rec-number": "3",
+    "ref-type": {
+      "@name": "Conference Proceedings",
+      "#text": "10"
+    },
+    "contributors": {
+      "authors": {
+        "author": "Nguyen, Thi"
+      }
+    },
+    "titles": {
+      "title": "A conference paper title",
+      "secondary-title": "Proceedings of the Example Conference"
+    },
+    "pages": "1-10",
+    "dates": {
+      "year": "2021"
+    },
+    "pub-location": "Online",
+    "electronic-resource-num": "10.1234/conf.2021.003",
+    "abstract": "First paragraph.\rSecond paragraph."
+  }
+]

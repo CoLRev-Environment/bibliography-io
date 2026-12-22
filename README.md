@@ -94,6 +94,7 @@ regular `write()` for exports. See the
 | CSV (`.csv`) | Yes | Yes | `loads_raw()` / `to_string()` |
 | Excel (`.xls`, `.xlsx`) | Yes | Yes | File APIs only |
 | Markdown (`.md`) | Yes (`markdown` extra) | Yes (tables) | `loads_raw()` / `to_string()` |
+| XML: EndNote, PubMed, MODS (`.xml`) | Yes | No | `loads_raw()` |
 
 Markdown table writing is built into bibliography-io.
 Markdown reference-list parsing requires the optional Markdown extra and a

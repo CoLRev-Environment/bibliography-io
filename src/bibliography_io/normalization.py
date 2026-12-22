@@ -12,7 +12,19 @@ from .exceptions import ParseError
 from .exceptions import RecordValidationError
 from .exceptions import UnsupportedFormatError
 
-READ_FORMATS = {"bib", "ris", "csv", "xls", "xlsx", "enl", "txt", "nbib", "json", "md"}
+READ_FORMATS = {
+    "bib",
+    "ris",
+    "csv",
+    "xls",
+    "xlsx",
+    "enl",
+    "txt",
+    "nbib",
+    "json",
+    "md",
+    "xml",
+}
 ALIASES = {"bibtex": "bib", "markdown": "md", "excel": "xlsx", "endnote": "enl"}
 
 _TABLE_FORMATS = {"csv", "xlsx", "xls"}

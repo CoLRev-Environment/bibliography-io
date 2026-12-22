@@ -1,0 +1,46 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "article",
+    "title": "Effects of Escherichia coli on example outcomes",
+    "author": "Doe, Jane and Smith, John A.",
+    "journal": "Journal of Examples",
+    "year": "2024",
+    "date": "Mar",
+    "volume": "12",
+    "number": "3",
+    "pages": "101-115",
+    "issn": "1234-5678",
+    "doi": "10.1234/example.2024.001",
+    "url": "https://example.org/articles/1",
+    "abstract": "Outcomes improved by 10<sup>3</sup>-fold.",
+    "keywords": "bacteria; outcomes",
+    "language": "eng"
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "incollection",
+    "title": "Methods for example reviews",
+    "author": "Lee, Min and Garcia, Ana",
+    "editor": "Brown, Chris",
+    "booktitle": "Handbook of Example Methods",
+    "year": "2022",
+    "pages": "45-67",
+    "edition": "2",
+    "publisher": "Example Press",
+    "address": "Example City",
+    "isbn": "978-0-00-000000-2"
+  },
+  "000003": {
+    "ID": "000003",
+    "ENTRYTYPE": "proceedings",
+    "title": "A conference paper title",
+    "author": "Nguyen, Thi",
+    "booktitle": "Proceedings of the Example Conference",
+    "year": "2021",
+    "pages": "1-10",
+    "address": "Online",
+    "doi": "10.1234/conf.2021.003",
+    "abstract": "First paragraph.\rSecond paragraph."
+  }
+}

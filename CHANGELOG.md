@@ -2,6 +2,18 @@
 
 Notable changes to bibliography-io are documented here.
 
+## Unreleased
+
+### Added
+
+- Add loading of EndNote XML, PubMed XML, and MODS (``format="xml"``,
+  ``.xml`` suffix). The XML variant is detected from the root element.
+  ``load_raw()`` and ``loads_raw()`` return the complete record structure,
+  keeping superscripts and subscripts as ``<sup>``/``<sub>`` markup.
+  ``load()`` and ``loads()`` map each variant to bibliography fields with
+  sequential IDs; data without a mapping is dropped and listed in a
+  ``UserWarning``.
+
 ## 0.6.0 — 2026-12-21
 
 ### Added

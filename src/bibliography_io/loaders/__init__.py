@@ -63,6 +63,10 @@ def load_string(
             from .markdown import load_markdown
 
             result = load_markdown(string, location=location, normalize=False)
+        elif format == "xml":
+            from .xml import load_xml
+
+            result = load_xml(string)
         else:
             raise UnsupportedFormatError(f"Reading {format} is unsupported")
         if not normalize:
@@ -81,6 +85,7 @@ def load_string(
         MissingRecordIDError,
         OptionalBackendUnavailableError,
         ParseError,
+        UnsupportedFormatError,
     ):
         raise
     except Exception as exc:

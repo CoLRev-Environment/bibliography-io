@@ -1,0 +1,163 @@
+<?xml version="1.0" ?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2025//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_250101.dtd">
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM" IndexingMethod="Automated">
+      <PMID Version="1">12345678</PMID>
+      <DateCompleted>
+        <Year>2024</Year>
+        <Month>05</Month>
+        <Day>02</Day>
+      </DateCompleted>
+      <Article PubModel="Print-Electronic">
+        <Journal>
+          <ISSN IssnType="Electronic">1234-5678</ISSN>
+          <JournalIssue CitedMedium="Internet">
+            <Volume>12</Volume>
+            <Issue>3</Issue>
+            <PubDate>
+              <Year>2024</Year>
+              <Month>Mar</Month>
+            </PubDate>
+          </JournalIssue>
+          <Title>Journal of examples</Title>
+          <ISOAbbreviation>J Ex</ISOAbbreviation>
+        </Journal>
+        <ArticleTitle>Effects of <i>Escherichia coli</i> on example outcomes.</ArticleTitle>
+        <Pagination>
+          <StartPage>101</StartPage>
+          <EndPage>115</EndPage>
+          <MedlinePgn>101-115</MedlinePgn>
+        </Pagination>
+        <ELocationID EIdType="doi" ValidYN="Y">10.1234/example.2024.001</ELocationID>
+        <Abstract>
+          <AbstractText Label="BACKGROUND" NlmCategory="BACKGROUND">Example background with CO<sub>2</sub> levels.</AbstractText>
+          <AbstractText Label="RESULTS" NlmCategory="RESULTS">Outcomes improved by 10<sup>3</sup>-fold.</AbstractText>
+          <CopyrightInformation>© 2024 The Authors.</CopyrightInformation>
+        </Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y">
+            <LastName>Doe</LastName>
+            <ForeName>Jane</ForeName>
+            <Initials>J</Initials>
+            <Identifier Source="ORCID">0000-0000-0000-0001</Identifier>
+            <AffiliationInfo>
+              <Affiliation>Department of Examples, Example University, Example City.</Affiliation>
+            </AffiliationInfo>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Smith</LastName>
+            <ForeName>John A</ForeName>
+            <Initials>JA</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <CollectiveName>Example Study Group</CollectiveName>
+          </Author>
+        </AuthorList>
+        <Language>eng</Language>
+        <PublicationTypeList>
+          <PublicationType UI="D016428">Journal Article</PublicationType>
+          <PublicationType UI="D016449">Randomized Controlled Trial</PublicationType>
+        </PublicationTypeList>
+        <ArticleDate DateType="Electronic">
+          <Year>2024</Year>
+          <Month>01</Month>
+          <Day>15</Day>
+        </ArticleDate>
+      </Article>
+      <MedlineJournalInfo>
+        <Country>United States</Country>
+        <MedlineTA>J Ex</MedlineTA>
+        <NlmUniqueID>000000001</NlmUniqueID>
+        <ISSNLinking>1234-5678</ISSNLinking>
+      </MedlineJournalInfo>
+      <MeshHeadingList>
+        <MeshHeading>
+          <DescriptorName UI="D001419" MajorTopicYN="N">Bacteria</DescriptorName>
+          <QualifierName UI="Q000254" MajorTopicYN="Y">growth &amp; development</QualifierName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D006801" MajorTopicYN="N">Humans</DescriptorName>
+        </MeshHeading>
+      </MeshHeadingList>
+      <KeywordList Owner="NOTNLM">
+        <Keyword MajorTopicYN="N">bacteria</Keyword>
+        <Keyword MajorTopicYN="N">outcomes</Keyword>
+      </KeywordList>
+    </MedlineCitation>
+    <PubmedData>
+      <History>
+        <PubMedPubDate PubStatus="received">
+          <Year>2023</Year>
+          <Month>10</Month>
+          <Day>1</Day>
+        </PubMedPubDate>
+        <PubMedPubDate PubStatus="pubmed">
+          <Year>2024</Year>
+          <Month>1</Month>
+          <Day>16</Day>
+          <Hour>6</Hour>
+          <Minute>0</Minute>
+        </PubMedPubDate>
+      </History>
+      <PublicationStatus>ppublish</PublicationStatus>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">12345678</ArticleId>
+        <ArticleId IdType="doi">10.1234/example.2024.001</ArticleId>
+        <ArticleId IdType="pmc">PMC0000001</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedBookArticle>
+    <BookDocument>
+      <PMID Version="1">23456789</PMID>
+      <ArticleIdList>
+        <ArticleId IdType="bookaccession">NBK000001</ArticleId>
+      </ArticleIdList>
+      <Book>
+        <Publisher>
+          <PublisherName>Example Press</PublisherName>
+          <PublisherLocation>Example City</PublisherLocation>
+        </Publisher>
+        <BookTitle book="examplebook">Handbook of Example Methods</BookTitle>
+        <PubDate>
+          <Year>2022</Year>
+        </PubDate>
+        <AuthorList Type="editors">
+          <Author>
+            <LastName>Brown</LastName>
+            <ForeName>Chris</ForeName>
+            <Initials>C</Initials>
+          </Author>
+        </AuthorList>
+        <Medium>Internet</Medium>
+      </Book>
+      <LocationLabel Type="chapter">Chapter 3</LocationLabel>
+      <ArticleTitle book="examplebook" part="ch3">Methods for example reviews</ArticleTitle>
+      <Language>eng</Language>
+      <AuthorList Type="authors">
+        <Author>
+          <LastName>Lee</LastName>
+          <ForeName>Min</ForeName>
+          <Initials>M</Initials>
+        </Author>
+      </AuthorList>
+      <Abstract>
+        <AbstractText>An overview of methods for example reviews.</AbstractText>
+      </Abstract>
+    </BookDocument>
+    <PubmedBookData>
+      <History>
+        <PubMedPubDate PubStatus="pubmed">
+          <Year>2022</Year>
+          <Month>6</Month>
+          <Day>1</Day>
+        </PubMedPubDate>
+      </History>
+      <PublicationStatus>ppublish</PublicationStatus>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">23456789</ArticleId>
+      </ArticleIdList>
+    </PubmedBookData>
+  </PubmedBookArticle>
+</PubmedArticleSet>

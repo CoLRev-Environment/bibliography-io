@@ -74,6 +74,7 @@ workflow; use regular ``write()`` for exports.
    raw_data/endnote
    raw_data/nbib
    raw_data/json
+   raw_data/xml
    raw_data/markdown
 
 .. toctree::

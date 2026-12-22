@@ -17,6 +17,7 @@ UNSUPPORTED_PRIMARY_FORMATS = (
     "json",
     "xls",
     "xlsx",
+    "xml",
 )
 
 

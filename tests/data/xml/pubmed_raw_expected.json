@@ -1,0 +1,264 @@
+[
+  {
+    "MedlineCitation": {
+      "@Status": "MEDLINE",
+      "@Owner": "NLM",
+      "@IndexingMethod": "Automated",
+      "PMID": {
+        "@Version": "1",
+        "#text": "12345678"
+      },
+      "DateCompleted": {
+        "Year": "2024",
+        "Month": "05",
+        "Day": "02"
+      },
+      "Article": {
+        "@PubModel": "Print-Electronic",
+        "Journal": {
+          "ISSN": {
+            "@IssnType": "Electronic",
+            "#text": "1234-5678"
+          },
+          "JournalIssue": {
+            "@CitedMedium": "Internet",
+            "Volume": "12",
+            "Issue": "3",
+            "PubDate": {
+              "Year": "2024",
+              "Month": "Mar"
+            }
+          },
+          "Title": "Journal of examples",
+          "ISOAbbreviation": "J Ex"
+        },
+        "ArticleTitle": "Effects of Escherichia coli on example outcomes.",
+        "Pagination": {
+          "StartPage": "101",
+          "EndPage": "115",
+          "MedlinePgn": "101-115"
+        },
+        "ELocationID": {
+          "@EIdType": "doi",
+          "@ValidYN": "Y",
+          "#text": "10.1234/example.2024.001"
+        },
+        "Abstract": {
+          "AbstractText": [
+            {
+              "@Label": "BACKGROUND",
+              "@NlmCategory": "BACKGROUND",
+              "#text": "Example background with CO<sub>2</sub> levels."
+            },
+            {
+              "@Label": "RESULTS",
+              "@NlmCategory": "RESULTS",
+              "#text": "Outcomes improved by 10<sup>3</sup>-fold."
+            }
+          ],
+          "CopyrightInformation": "© 2024 The Authors."
+        },
+        "AuthorList": {
+          "@CompleteYN": "Y",
+          "Author": [
+            {
+              "@ValidYN": "Y",
+              "LastName": "Doe",
+              "ForeName": "Jane",
+              "Initials": "J",
+              "Identifier": {
+                "@Source": "ORCID",
+                "#text": "0000-0000-0000-0001"
+              },
+              "AffiliationInfo": {
+                "Affiliation": "Department of Examples, Example University, Example City."
+              }
+            },
+            {
+              "@ValidYN": "Y",
+              "LastName": "Smith",
+              "ForeName": "John A",
+              "Initials": "JA"
+            },
+            {
+              "@ValidYN": "Y",
+              "CollectiveName": "Example Study Group"
+            }
+          ]
+        },
+        "Language": "eng",
+        "PublicationTypeList": {
+          "PublicationType": [
+            {
+              "@UI": "D016428",
+              "#text": "Journal Article"
+            },
+            {
+              "@UI": "D016449",
+              "#text": "Randomized Controlled Trial"
+            }
+          ]
+        },
+        "ArticleDate": {
+          "@DateType": "Electronic",
+          "Year": "2024",
+          "Month": "01",
+          "Day": "15"
+        }
+      },
+      "MedlineJournalInfo": {
+        "Country": "United States",
+        "MedlineTA": "J Ex",
+        "NlmUniqueID": "000000001",
+        "ISSNLinking": "1234-5678"
+      },
+      "MeshHeadingList": {
+        "MeshHeading": [
+          {
+            "DescriptorName": {
+              "@UI": "D001419",
+              "@MajorTopicYN": "N",
+              "#text": "Bacteria"
+            },
+            "QualifierName": {
+              "@UI": "Q000254",
+              "@MajorTopicYN": "Y",
+              "#text": "growth & development"
+            }
+          },
+          {
+            "DescriptorName": {
+              "@UI": "D006801",
+              "@MajorTopicYN": "N",
+              "#text": "Humans"
+            }
+          }
+        ]
+      },
+      "KeywordList": {
+        "@Owner": "NOTNLM",
+        "Keyword": [
+          {
+            "@MajorTopicYN": "N",
+            "#text": "bacteria"
+          },
+          {
+            "@MajorTopicYN": "N",
+            "#text": "outcomes"
+          }
+        ]
+      }
+    },
+    "PubmedData": {
+      "History": {
+        "PubMedPubDate": [
+          {
+            "@PubStatus": "received",
+            "Year": "2023",
+            "Month": "10",
+            "Day": "1"
+          },
+          {
+            "@PubStatus": "pubmed",
+            "Year": "2024",
+            "Month": "1",
+            "Day": "16",
+            "Hour": "6",
+            "Minute": "0"
+          }
+        ]
+      },
+      "PublicationStatus": "ppublish",
+      "ArticleIdList": {
+        "ArticleId": [
+          {
+            "@IdType": "pubmed",
+            "#text": "12345678"
+          },
+          {
+            "@IdType": "doi",
+            "#text": "10.1234/example.2024.001"
+          },
+          {
+            "@IdType": "pmc",
+            "#text": "PMC0000001"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "BookDocument": {
+      "PMID": {
+        "@Version": "1",
+        "#text": "23456789"
+      },
+      "ArticleIdList": {
+        "ArticleId": {
+          "@IdType": "bookaccession",
+          "#text": "NBK000001"
+        }
+      },
+      "Book": {
+        "Publisher": {
+          "PublisherName": "Example Press",
+          "PublisherLocation": "Example City"
+        },
+        "BookTitle": {
+          "@book": "examplebook",
+          "#text": "Handbook of Example Methods"
+        },
+        "PubDate": {
+          "Year": "2022"
+        },
+        "AuthorList": {
+          "@Type": "editors",
+          "Author": {
+            "LastName": "Brown",
+            "ForeName": "Chris",
+            "Initials": "C"
+          }
+        },
+        "Medium": "Internet"
+      },
+      "LocationLabel": {
+        "@Type": "chapter",
+        "#text": "Chapter 3"
+      },
+      "ArticleTitle": {
+        "@book": "examplebook",
+        "@part": "ch3",
+        "#text": "Methods for example reviews"
+      },
+      "Language": "eng",
+      "AuthorList": {
+        "@Type": "authors",
+        "Author": {
+          "LastName": "Lee",
+          "ForeName": "Min",
+          "Initials": "M"
+        }
+      },
+      "Abstract": {
+        "AbstractText": "An overview of methods for example reviews."
+      }
+    },
+    "PubmedBookData": {
+      "History": {
+        "PubMedPubDate": {
+          "@PubStatus": "pubmed",
+          "Year": "2022",
+          "Month": "6",
+          "Day": "1"
+        }
+      },
+      "PublicationStatus": "ppublish",
+      "ArticleIdList": {
+        "ArticleId": {
+          "@IdType": "pubmed",
+          "#text": "23456789"
+        }
+      }
+    }
+  }
+]

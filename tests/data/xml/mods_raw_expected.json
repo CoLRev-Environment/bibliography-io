@@ -1,0 +1,182 @@
+[
+  {
+    "@ID": "doe2024",
+    "titleInfo": {
+      "title": "Effects of Escherichia coli on example outcomes",
+      "subTitle": "a randomized trial"
+    },
+    "name": [
+      {
+        "@type": "personal",
+        "namePart": [
+          {
+            "@type": "given",
+            "#text": "Jane"
+          },
+          {
+            "@type": "family",
+            "#text": "Doe"
+          }
+        ],
+        "role": {
+          "roleTerm": {
+            "@authority": "marcrelator",
+            "@type": "text",
+            "#text": "author"
+          }
+        }
+      },
+      {
+        "@type": "personal",
+        "namePart": [
+          {
+            "@type": "given",
+            "#text": "John A."
+          },
+          {
+            "@type": "family",
+            "#text": "Smith"
+          }
+        ],
+        "role": {
+          "roleTerm": {
+            "@authority": "marcrelator",
+            "@type": "text",
+            "#text": "author"
+          }
+        }
+      }
+    ],
+    "typeOfResource": "text",
+    "genre": {
+      "@authority": "marcgt",
+      "#text": "journal article"
+    },
+    "relatedItem": {
+      "@type": "host",
+      "titleInfo": {
+        "title": "Journal of Examples"
+      },
+      "originInfo": {
+        "issuance": "continuing"
+      },
+      "genre": {
+        "@authority": "marcgt",
+        "#text": "periodical"
+      },
+      "identifier": {
+        "@type": "issn",
+        "#text": "1234-5678"
+      },
+      "part": {
+        "detail": [
+          {
+            "@type": "volume",
+            "number": "12"
+          },
+          {
+            "@type": "issue",
+            "number": "3"
+          }
+        ],
+        "extent": {
+          "@unit": "pages",
+          "start": "101",
+          "end": "115"
+        },
+        "date": "2024"
+      }
+    },
+    "identifier": {
+      "@type": "doi",
+      "#text": "10.1234/example.2024.001"
+    },
+    "location": {
+      "url": {
+        "@usage": "primary display",
+        "#text": "https://example.org/articles/1"
+      }
+    },
+    "abstract": "An abstract describing the example study.",
+    "subject": [
+      {
+        "topic": "bacteria"
+      },
+      {
+        "topic": "outcomes"
+      }
+    ],
+    "language": {
+      "languageTerm": {
+        "@authority": "iso639-2b",
+        "@type": "code",
+        "#text": "eng"
+      }
+    }
+  },
+  {
+    "@ID": "brown2022",
+    "titleInfo": [
+      {
+        "@lang": "en",
+        "title": "Handbook of Example Methods"
+      },
+      {
+        "@type": "translated",
+        "@lang": "de",
+        "title": "Handbuch für Beispielmethoden"
+      }
+    ],
+    "name": {
+      "@type": "personal",
+      "namePart": [
+        {
+          "@type": "given",
+          "#text": "Chris"
+        },
+        {
+          "@type": "family",
+          "#text": "Brown"
+        }
+      ],
+      "role": {
+        "roleTerm": {
+          "@authority": "marcrelator",
+          "@type": "code",
+          "#text": "edt"
+        }
+      }
+    },
+    "typeOfResource": "text",
+    "genre": {
+      "@authority": "marcgt",
+      "#text": "book"
+    },
+    "originInfo": {
+      "place": {
+        "placeTerm": {
+          "@type": "text",
+          "#text": "Example City"
+        }
+      },
+      "publisher": "Example Press",
+      "dateIssued": {
+        "@encoding": "w3cdtf",
+        "#text": "2022"
+      },
+      "edition": "2",
+      "issuance": "monographic"
+    },
+    "identifier": {
+      "@type": "isbn",
+      "#text": "978-0-00-000000-2"
+    },
+    "relatedItem": {
+      "@type": "series",
+      "@href": "https://example.org/series/methods",
+      "titleInfo": {
+        "title": "Example Methods Series"
+      }
+    }
+  }
+]
