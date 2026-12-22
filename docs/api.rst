@@ -95,11 +95,9 @@ If the destination format cannot represent a field or value, writing raises
 DataFrame helpers
 -----------------
 
-``load_df()`` returns normalized records from ``load()`` as DataFrame rows in
-source order. ``load_primary_df()`` returns primary records indexed by ID. These
-helpers require pandas, provided by the optional ``excel`` extra; see
-:doc:`raw_data/excel` for installation instructions. ``get_nr_records()``
-returns the number of raw records in a file.
+``load_primary_df()`` loads primary records into a pandas DataFrame indexed by
+record ID; see :doc:`primary_data/pandas`. ``get_nr_records()`` returns the
+number of raw records in a file.
 
 .. autofunction:: bibliography_io.load_primary
 

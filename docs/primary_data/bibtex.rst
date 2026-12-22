@@ -38,9 +38,8 @@ applies when writing with ``write_primary()``. See the
 
 Primary writes validate records and sort them by ID. The legacy
 ``write(..., primary=True)`` option is deprecated and emits ``FutureWarning``;
-use ``write_primary()`` instead. ``load_primary_df()`` provides the same
-primary records as a DataFrame indexed by record ID; it requires the optional
-``excel`` extra. For BibTeX output options, see :doc:`../exports/bibtex`.
+use ``write_primary()`` instead. To analyze primary records as a DataFrame, see
+:doc:`pandas`. For BibTeX output options, see :doc:`../exports/bibtex`.
 
 .. _structured-bibtex-fields:
 

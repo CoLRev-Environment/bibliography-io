@@ -146,6 +146,7 @@ results it came from; see :ref:`structured-bibtex-fields`.
    :caption: Primary Data
 
    primary_data/bibtex
+   primary_data/pandas
 
 .. toctree::
    :hidden:
