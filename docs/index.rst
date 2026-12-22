@@ -86,6 +86,11 @@ writing exports.
 Design philosophy
 -----------------
 
+The design builds on the C5-DM Framework for data management in literature
+reviews (`Wagner et al., 2026 <https://doi.org/10.1017/rsm.2026.10091>`__), in
+particular its distinction between raw and primary data and its recommendation
+to link primary records to their raw sources through identifiers.
+
 Literature searches return bibliographic records in many raw formats, which
 must be ingested before the review can proceed. These raw data are
 heterogeneous even within the same file type or extension, as search systems
@@ -100,7 +105,7 @@ specialized backends, such as Excel, are available as optional extras.
 
 - **Robust ingestion (raw data):** ``load()`` handles variation across search
   systems and normalizes records into the common record structure. Source
-  extensions (``source=...``) can adapt preprocessing and normalization to
+  extensions can adapt preprocessing and normalization to
   specific search systems; see :doc:`source_extensions`.
 - **Strict processing (primary data):** Primary data starts once ingestion is
   complete, when normalized records have unique IDs and are saved with
@@ -112,7 +117,13 @@ specialized backends, such as Excel, are available as optional extras.
 - **Interoperable export:** ``write()`` produces files in formats that other
   software can import.
 
-See :doc:`design` for details.
+Origins connect primary records to the raw records they were created from.
+``load()`` gives each record an ID that identifies it within its raw file, so
+the file name and ID form an origin locator, such as
+``provider_a.ris/000001``. Primary records store these locators in a list
+field; a record merged from duplicates lists the origins of all contributing
+raw records. Every primary record can therefore be traced back to the search
+results it came from; see :ref:`structured-bibtex-fields`.
 
 .. toctree::
    :hidden:
@@ -157,5 +168,4 @@ See :doc:`design` for details.
 
    api
    source_extensions
-   design
    development

@@ -17,3 +17,15 @@
   over a parenthesized multiline import.
 - This preference applies to formatting only; preserve the project's existing
   import ordering and grouping conventions.
+
+## Design principles
+
+- Keep the package free of mandatory runtime dependencies. Import optional
+  backends (for example, pandas or grobid-tei) lazily, and raise
+  `OptionalBackendUnavailableError` when they are not installed.
+- Public functions accept no undocumented options. Document format-specific
+  loading and writing options on the page for the relevant format.
+- Metadata preparation (for example, of author and language fields) and lookup
+  searches are responsibilities of downstream packages, not bibliography-io.
+- The design is inspired in part by Pandoc's approach of working across formats
+  through a common interface.

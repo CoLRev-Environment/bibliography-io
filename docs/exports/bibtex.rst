@@ -34,6 +34,6 @@ groups like ``{DNA}`` and already escaped braces are left unchanged. Each
 affected record triggers a ``UserWarning`` naming the record ID and fields.
 
 Use ``mapping_fields`` and ``list_fields`` for declared structured fields. See
-:ref:`structured-bibtex-fields` in :doc:`../design` for accepted value shapes
+:ref:`structured-bibtex-fields` for accepted value shapes
 and delimiters. For primary data, use ``write_primary()``; see
 :doc:`../primary_data/bibtex` for validation requirements.

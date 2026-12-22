@@ -14,7 +14,8 @@ Loading API
 
 Raw loaders return an ordered list of record dictionaries with parser-level
 field names and values (for example, strings, lists, or mappings). They do not
-apply normalization. Markdown loading assigns sequential IDs (``000001``,
+apply normalization. IDs need not be present or unique, so every record is kept
+in source order. Markdown loading assigns sequential IDs (``000001``,
 ``000002``, ...) to parsed GROBID references so they remain identifiable as
 records.
 
@@ -86,6 +87,11 @@ and ``loads_primary()`` return ID-indexed mappings of curated BibTeX records;
 ordinary field values must be strings, with declared mapping and list fields
 handled according to the primary-data contract.
 
+Raw loading preserves unknown fields. ``load()`` and ``loads()`` drop data
+they cannot map, such as unmapped XML elements, only with a ``UserWarning``.
+If the destination format cannot represent a field or value, writing raises
+``SerializationError``.
+
 DataFrame helpers
 -----------------
 
@@ -110,3 +116,49 @@ returns the number of raw records in a file.
 .. autofunction:: bibliography_io.load_primary_df
 
 .. autofunction:: bibliography_io.get_nr_records
+
+Exceptions
+----------
+
+The API raises the following exceptions:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Exception
+     - Raised when
+   * - ``TypeError``
+     - An argument has an invalid Python type or required arguments are
+       missing.
+   * - ``FileNotFoundError``
+     - A file-loading operation receives a path that does not exist as a file.
+   * - ``OSError`` / ``UnicodeDecodeError``
+     - Reading or writing a file fails, or file contents are not valid UTF-8.
+   * - ``UnsupportedFormatError``
+     - An operation requests an unknown or unsupported format, or a source
+       extension does not support the requested source/format/version
+       combination.
+   * - ``UnsupportedPrimaryFormatError``
+     - A known format is not supported for primary-data loading or writing.
+   * - ``ParseError``
+     - Input cannot be parsed as the selected format. Underlying parser errors
+       are chained when available.
+   * - ``RecordValidationError``
+     - A record, structured-field declaration, or source-tag combination does
+       not conform to the API's validation rules.
+   * - ``MissingRecordIDError``
+     - A record has no valid ID where one is required: in ``load()``,
+       ``loads()``, and the primary-data APIs.
+   * - ``DuplicateRecordIDError``
+     - An ID occurs more than once where IDs must be unique: in ``load()``,
+       ``loads()``, and the primary-data APIs.
+   * - ``SerializationError``
+     - A record or field value cannot be represented in the requested output
+       format.
+   * - ``OptionalBackendUnavailableError``
+     - A requested optional backend or source extension is not installed.
+   * - ``BackendExecutionError``
+     - An installed optional backend or source extension fails while parsing
+       or writing.
+
+All package-defined exceptions inherit from ``BibliographyIOError``.
