@@ -1,5 +1,29 @@
+.. figure:: _static/bibliography_io_logo.png
+   :width: 400
+   :align: center
+   :alt: bibliography-io logo
+
 bibliography-io
 ===============
+
+.. image:: https://img.shields.io/pypi/v/bibliography-io?color=blue
+   :target: https://pypi.org/project/bibliography-io/
+   :alt: PyPI - Version
+
+.. image:: https://img.shields.io/pypi/pyversions/bibliography-io
+   :alt: PyPI - Python Version
+
+.. image:: https://img.shields.io/github/license/CoLRev-Environment/bibliography-io
+   :target: https://github.com/CoLRev-Environment/bibliography-io/blob/main/LICENSE
+   :alt: License
+
+.. image:: https://img.shields.io/github/actions/workflow/status/CoLRev-Environment/bibliography-io/ci.yml?label=tests
+   :target: https://github.com/CoLRev-Environment/bibliography-io/actions/workflows/ci.yml
+   :alt: Tests
+
+.. image:: https://img.shields.io/github/actions/workflow/status/CoLRev-Environment/bibliography-io/docs.yml?label=docs
+   :target: https://github.com/CoLRev-Environment/bibliography-io/actions/workflows/docs.yml
+   :alt: Documentation
 
 ``bibliography-io`` provides standalone APIs for loading and writing
 bibliographic records. Using the base installation does not require CoLRev or
