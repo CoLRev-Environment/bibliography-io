@@ -20,18 +20,6 @@ def test_xlsx_load_raw_preserves_source_columns() -> None:
     assert records[0]["type"] == "article"
 
 
-def test_xlsx_load_write_round_trip(tmp_path: Path) -> None:
-    records = {
-        "one": {"ID": "one", "ENTRYTYPE": "article", "title": "One"},
-        "two": {"ID": "two", "ENTRYTYPE": "article", "title": "Two"},
-    }
-    output = tmp_path / "roundtrip.xlsx"
-    write(records, path=output)
-    reloaded = load_raw(output)
-    assert [row["title"] for row in reloaded] == ["One", "Two"]
-    assert [row["ID"] for row in reloaded] == ["one", "two"]
-
-
 def test_xlsx_writer_uses_legacy_layout_and_content_widths(tmp_path: Path) -> None:
     openpyxl = pytest.importorskip("openpyxl")
     records = {

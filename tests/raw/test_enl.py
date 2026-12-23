@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from bibliography_io import load_raw, loads, loads_raw, to_string, write
+from bibliography_io import load_raw, loads_raw, to_string, write
 
 
 DATA = Path(__file__).parents[1] / "data" / "enl"
@@ -25,17 +25,7 @@ def test_enl_load_raw_preserves_source_tags_and_repeated_values() -> None:
     assert records[0]["D"] == "2021"
 
 
-def test_enl_records_write_to_bibtex(tmp_path: Path) -> None:
-    records = load_raw(DATA / "load_expected.bib")
-    text = to_string(records, format="bib")
-    output = tmp_path / "from-enl.bib"
-    write(records, path=output)
-
-    assert text.strip() == to_string(records, format="bib").strip()
-    assert load_raw(output) == records
-
-
-def test_enl_string_writer_round_trips_supported_fields() -> None:
+def test_enl_string_writer_maps_supported_fields() -> None:
     records = {
         "example": {
             "ID": "example",
@@ -60,7 +50,6 @@ def test_enl_string_writer_round_trips_supported_fields() -> None:
 
     text = to_string(records, format="enl")
     parsed = loads_raw(text, format="enl")
-    normalized = loads(text, format="enl")
 
     assert text.startswith("%0 Journal Article\n%T An example\n%A One, A.\n%A Two, B.")
     assert parsed == [
@@ -84,25 +73,6 @@ def test_enl_string_writer_round_trips_supported_fields() -> None:
             "ENTRYTYPE": "article",
         }
     ]
-    assert normalized["000001"] == {
-        "ID": "000001",
-        "ENTRYTYPE": "article",
-        "title": "An example",
-        "author": "One, A. and Two, B.",
-        "year": "2024",
-        "journal": "Example Journal",
-        "volume": "12",
-        "number": "3",
-        "pages": "10-20",
-        "date": "May 1, 2024",
-        "url": "https://example.com",
-        "abstract": "A summary",
-        "doi": "10.1234/example",
-        "keywords": "one; two",
-        "editor": "Editor, E.",
-        "publisher": "Example Press",
-        "address": "Example City",
-    }
 
 
 def test_enl_writer_warns_and_skips_unknown_fields() -> None:

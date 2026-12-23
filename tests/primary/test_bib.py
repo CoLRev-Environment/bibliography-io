@@ -1,5 +1,6 @@
 """Tests for the BibTeX-only primary-record API."""
 
+import warnings
 from enum import Enum
 from pathlib import Path
 
@@ -183,6 +184,28 @@ def test_primary_writer_escapes_unbalanced_braces_and_warns(tmp_path: Path) -> N
     loaded = bibio.load_primary(output)["id_0006185"]
     assert loaded["abstract"] == r"ischaemia \{remote ischaemic preconditioning RIPC)"
     assert loaded["title"] == "The {RISK} pathway"
+
+
+def test_primary_escaped_braces_round_trip_without_further_changes(
+    tmp_path: Path,
+) -> None:
+    records = {
+        "id_0006185": {
+            "ID": "id_0006185",
+            "ENTRYTYPE": "article",
+            "abstract": "ischaemia {remote ischaemic preconditioning RIPC)",
+        }
+    }
+    output = tmp_path / "primary.bib"
+    with pytest.warns(UserWarning, match="id_0006185"):
+        write_primary(records, path=output)
+    first = output.read_text(encoding="utf-8")
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        write_primary(bibio.load_primary(output), path=output)
+
+    assert output.read_text(encoding="utf-8") == first
 
 
 def test_primary_round_trips_preserve_custom_and_legacy_fields(tmp_path: Path) -> None:

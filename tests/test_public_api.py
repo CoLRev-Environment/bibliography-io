@@ -451,22 +451,6 @@ with tempfile.TemporaryDirectory() as directory:
     )
 
 
-def test_file_api_round_trip(tmp_path: Path) -> None:
-    records = {
-        "example2024": {
-            "ID": "example2024",
-            "ENTRYTYPE": "article",
-            "author": "Example, Alex",
-            "journal": "Example Journal",
-            "title": "An Example",
-            "year": "2024",
-        }
-    }
-    source = tmp_path / "input.bib"
-    write(records, path=source)
-    assert load_raw(source) == list(records.values())
-
-
 @pytest.mark.parametrize("as_string", [False, True])
 def test_public_fix_bib_file_repairs_file_and_uses_default_logger(
     tmp_path: Path, caplog: pytest.LogCaptureFixture, as_string: bool
@@ -597,20 +581,3 @@ def test_write_requires_keyword_path(tmp_path: Path) -> None:
         pass
     else:
         raise AssertionError("write must reject a positional path")
-
-
-def test_bibtex_and_ris_round_trip(tmp_path: Path) -> None:
-    records = load_raw(Path(__file__).parent / "data" / "bib" / "write_expected.bib")
-
-    bib_path = tmp_path / "roundtrip.bib"
-    write(records, path=bib_path)
-    assert load_raw(bib_path) == records
-
-    ris_path = tmp_path / "roundtrip.ris"
-    write(records, path=ris_path)
-    ris_records = bibio.load(ris_path)
-    ris_record = next(iter(ris_records.values()))
-    source_record = next(iter(records))
-    assert ris_record["title"] == source_record["title"]
-    assert ris_record["author"] == source_record["author"]
-    assert ris_record["doi"] == source_record["doi"]

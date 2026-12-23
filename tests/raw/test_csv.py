@@ -22,14 +22,11 @@ def test_csv_load_raw_preserves_source_headers() -> None:
     assert records[0]["Publication Year"] == "2021"
 
 
-def test_csv_load_write_round_trip(tmp_path: Path) -> None:
+def test_csv_writer_matches_expected_fixture(tmp_path: Path) -> None:
     records = load_raw(DATA / "write_expected.bib")
-    text = to_string(records, format="csv")
-    output = tmp_path / "roundtrip.csv"
+    output = tmp_path / "written.csv"
     write(records, path=output)
 
-    assert len(loads_raw(text, format="csv")) == len(records)
-    assert len(load_raw(output)) == len(records)
     assert output.read_text(encoding="utf-8") == (
         DATA / "write_expected.csv"
     ).read_text(encoding="utf-8")

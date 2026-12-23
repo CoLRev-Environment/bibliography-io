@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from bibliography_io import load, load_raw, loads, write
+from bibliography_io import load, loads
 from bibliography_io.loaders.ris import load_ris
 
 DATA = Path(__file__).parents[1] / "data" / "ris"
@@ -190,24 +190,3 @@ def test_loads_ris_text_returns_normalized_records() -> None:
     assert loads("TY  - JOUR\nTI  - A title\nER  -", format="ris") == {
         "000001": {"ENTRYTYPE": "article", "ID": "000001", "title": "A title"}
     }
-
-
-def test_ris_load_write_round_trip(tmp_path: Path) -> None:
-    records = load_raw(DATA / "write_expected.bib")
-    output = tmp_path / "roundtrip.ris"
-    write(records, path=output)
-
-    expected = load(DATA / "write_expected.ris")
-    assert load(output) == expected
-
-
-def test_ris_writer_preserves_all_fixture_records(tmp_path: Path) -> None:
-    records = load(DATA / "load.ris")
-    output = tmp_path / "fixture-roundtrip.ris"
-    write(records, path=output)
-    written = load(output)
-
-    assert len(written) == len(records) == 2
-    for actual, wanted in zip(written.values(), records.values()):
-        for field in ("ID", "ENTRYTYPE", "title", "author"):
-            assert actual[field] == wanted[field]

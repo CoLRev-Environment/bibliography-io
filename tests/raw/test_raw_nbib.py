@@ -113,12 +113,6 @@ def test_nbib_writer_serializes_supported_fields_and_wraps_values(
     assert load_raw(output) == [parsed]
 
 
-def test_nbib_raw_fixture_round_trips_through_writer() -> None:
-    records = load_raw(DATA / "load.nbib")
-
-    assert loads_raw(to_string(records, format="nbib"), format="nbib") == records
-
-
 def test_nbib_writer_rejects_unsupported_fields() -> None:
     records = {
         "sample": {

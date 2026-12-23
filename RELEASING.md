@@ -27,8 +27,8 @@ and Git tag synchronized when preparing a release.
    /tmp/bibliography-io-wheel-smoke/bin/python -m pip install dist/*.whl
    ```
 
-   From outside the source checkout, smoke-test imports and a BibTeX file
-   round-trip with the installed wheel. The wheel test must not install the
+   From outside the source checkout, smoke-test imports and a primary BibTeX
+   round-trip (`write_primary()` then `load_primary()`) with the installed wheel. The wheel test must not install the
    optional extras.
 3. Built-in Markdown table output is part of the default test suite. Test
    Markdown reference-list parsing with the ``markdown`` extra using mocked

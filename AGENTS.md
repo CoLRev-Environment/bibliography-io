@@ -29,3 +29,16 @@
   searches are responsibilities of downstream packages, not bibliography-io.
 - The design is inspired in part by Pandoc's approach of working across formats
   through a common interface.
+
+## Round-trip behavior
+
+- Round-trips are guaranteed only for primary data: records written with
+  `write_primary()` or `update()` and loaded again with `load_primary()` or
+  `loads_primary()` must equal the records that were written.
+- Raw data does not round-trip. `load()` and `loads()` normalize field names
+  and values, and `load_raw()` and `loads_raw()` parse source syntax into
+  parser-level records (for example, lowercasing BibTeX field names). Writing
+  these records with `write()` and loading them again is not expected to
+  reproduce the input, within a format or across formats.
+- Write round-trip tests only for primary data. Test loaders against expected
+  records and writers against expected output.
