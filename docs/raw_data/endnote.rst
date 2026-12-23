@@ -1,5 +1,5 @@
-Load EndNote (ENL, ENW, TXT)
-============================
+Load ENL/ENW (EndNote)
+======================
 
 EndNote tagged format uses percent-prefixed field codes. The ENL, ENW, and TXT
 variants are parsed separately and have different normalized field mappings.

@@ -1,5 +1,5 @@
-Load CFF (Citation File Format)
-===============================
+Load CFF (GitHub)
+=================
 
 The Citation File Format (CFF) describes how to cite software or a dataset,
 usually in a ``CITATION.cff`` file. CFF files use the ``.cff`` suffix (or
