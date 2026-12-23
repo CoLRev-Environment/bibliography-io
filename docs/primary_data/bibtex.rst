@@ -36,10 +36,12 @@ provenance mappings and string lists with ``mapping_fields`` and
 applies when writing with ``write_primary()``. See the
 :doc:`../raw_data/bibtex` guide for BibTeX syntax.
 
-Primary writes validate records and sort them by ID. The legacy
-``write(..., primary=True)`` option is deprecated and emits ``FutureWarning``;
-use ``write_primary()`` instead. For BibTeX output options, see
-:doc:`../exports/bibtex`.
+Primary writes validate records and sort them by ID. Field names containing
+whitespace raise ``RecordValidationError``, because BibTeX loading replaces
+that whitespace with underscores and the record would not load unchanged. The
+legacy ``write(..., primary=True)`` option is deprecated and emits
+``FutureWarning``; use ``write_primary()`` instead. For BibTeX output options,
+see :doc:`../exports/bibtex`.
 
 .. _structured-bibtex-fields:
 

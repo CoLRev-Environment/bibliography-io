@@ -1,7 +1,5 @@
-[
-  {
-    "ID": "000001",
-    "ENTRYTYPE": "article",
+{
+  "000001": {
     "own": "ERIC",
     "pmid": "12345678",
     "title": "Paper title",
@@ -19,6 +17,8 @@
     "abstract": "Abstract ...",
     "issn": "ISSN-1234-4567",
     "la": "English",
-    "type": "reports_research"
+    "type": "reports_research",
+    "ENTRYTYPE": "article",
+    "ID": "000001"
   }
-]
+}

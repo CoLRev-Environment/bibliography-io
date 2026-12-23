@@ -15,6 +15,8 @@ _ENW_ENTRYTYPE_MAP = {
     "Book": "book",
     "Book Section": "incollection",
     "Conference Paper": "inproceedings",
+    # EndNote's current name is singular; older versions and exports use plural.
+    "Conference Proceeding": "inproceedings",
     "Conference Proceedings": "inproceedings",
     "Edited Book": "book",
     "Electronic Article": "article",
@@ -91,13 +93,16 @@ _NAME_FIELDS = ("editor", "subsidiary_author", "tertiary_author", "translated_au
 def load_enw(text: str) -> list[dict[str, Any]]:
     """Load EndNote tagged import records, preserving tags and repeated values.
 
-    Blank lines separate records. Untagged lines continue the previous value
-    and are joined to it with a newline.
+    Blank lines separate records. A second ``%0`` starts a new record when the
+    current record began with ``%0``; otherwise the record boundary is unclear.
+    Untagged lines continue the previous value and are joined to it with a
+    newline.
     """
     records: list[dict[str, Any]] = []
     current: dict[str, Any] = {}
     previous_tag: str | None = None
-    for line in text.splitlines():
+    start, first_tag = 0, ""
+    for number, line in enumerate(text.splitlines(), start=1):
         if not line.strip():
             if current:
                 records.append(current)
@@ -107,6 +112,17 @@ def load_enw(text: str) -> list[dict[str, Any]]:
         match = _TAG_LINE.fullmatch(line)
         if match:
             tag, value = match.group(1), match.group(2) or ""
+            if tag == "0" and "0" in current:
+                if first_tag != "0":
+                    raise ParseError(
+                        f"ENW line {number} starts a second reference type (%0) in "
+                        f"the record that begins on line {start}; separate records "
+                        "with a blank line"
+                    )
+                records.append(current)
+                current = {}
+            if not current:
+                start, first_tag = number, tag
             if tag in current:
                 previous = current[tag]
                 current[tag] = (

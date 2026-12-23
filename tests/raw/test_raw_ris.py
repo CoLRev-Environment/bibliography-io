@@ -34,6 +34,21 @@ def test_ris_new_type_tag_closes_unterminated_record() -> None:
     assert [record["TI"] for record in records] == ["First", "Second"]
 
 
+def test_ris_untagged_lines_continue_the_previous_value() -> None:
+    text = (
+        "1.\nTY  - JOUR\nKW  - first\nsecond\n\nthird\nAU  - One, A.\n"
+        "AU  - Two, B.\ncontinued\nER  -\n% comment between records\n"
+    )
+
+    assert loads_raw(text, format="ris") == [
+        {
+            "TY": "JOUR",
+            "KW": "first\nsecond\nthird",
+            "AU": ["One, A.", "Two, B.\ncontinued"],
+        }
+    ]
+
+
 def test_ris_type_tag_is_preserved_in_raw_mode(tmp_path: Path) -> None:
     text = "TY  - CONF\nID  - conf-one\nTI  - Conference paper\nER  -"
     source = tmp_path / "conference.ris"

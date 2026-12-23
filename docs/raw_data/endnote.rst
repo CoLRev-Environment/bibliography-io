@@ -29,9 +29,24 @@ repeated values.
    normalized = load("references.enl")
    from_text = loads_raw("%0 Journal Article\n%T Example", format="enl")
 
-Repeated tags such as ``%A`` appear as lists in raw records. Normalized loading
-maps known reference types and field codes and assigns sequential IDs
-(``000001``, ``000002``, ...).
+Blank lines separate records. When records are joined without a blank line, a
+second ``%0`` in a record that began with ``%0`` starts a new record. If the
+record began with another tag, the record boundary is unclear, and loading
+raises ``ParseError`` naming the line. A tag without a value, such as a bare
+``%0``, is read as an empty value. A line without a tag continues the previous
+value and is joined to it with a newline; lines before the first tag of a
+record are ignored. A tag is ``%`` and one letter or digit followed by
+whitespace or the end of the line, so text such as ``%50 of`` continues the
+previous value.
+
+Repeated tags such as ``%A`` appear as lists in raw records. Raw records receive
+no ``ID`` or ``ENTRYTYPE``. Normalized loading maps known field codes and
+assigns sequential IDs (``000001``, ``000002``, ...). Reference types map to
+``ENTRYTYPE`` as for ENW (see the table below), ignoring surrounding
+whitespace; ``Inproceedings``, which earlier versions of the ENL writer wrote,
+maps to ``inproceedings``. Records with an unknown, empty, or missing reference
+type (``%0``) are ``misc``. ``%K`` values are split into keywords at line
+breaks.
 
 EndNote import (``.enw``)
 -------------------------
@@ -63,9 +78,12 @@ read-only input format; writing is unsupported.
    from_text = loads_raw("%0 Journal Article\n%T Example", format="enw")
 
 Raw loading keeps every tag, including punctuation tags such as ``%@``, as
-written. Repeated tags become lists. Blank lines separate records. A line
-without a tag continues the previous value and is joined to it with a newline;
-lines before the first tag of a record are ignored. A tag is ``%`` and one
+written. Repeated tags become lists. Blank lines separate records. When records
+are joined without a blank line, a second ``%0`` in a record that began with
+``%0`` starts a new record; if the record began with another tag, loading
+raises ``ParseError`` naming the line. A line without a tag continues the
+previous value and is joined to it with a newline; lines before the first tag
+of a record are ignored. A tag is ``%`` and one
 character followed by whitespace or the end of the line, so text such as
 ``%50 of`` continues the previous value. Raw records receive no ``ID`` or
 ``ENTRYTYPE``.
@@ -84,7 +102,7 @@ maps the reference type (``%0``) to ``ENTRYTYPE``:
      - ``book``
    * - Book Section, Electronic Book Section
      - ``incollection``
-   * - Conference Paper, Conference Proceedings
+   * - Conference Paper, Conference Proceeding, Conference Proceedings
      - ``inproceedings``
    * - Thesis
      - ``phdthesis``

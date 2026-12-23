@@ -1,30 +1,32 @@
-[
-  {
+{
+  "000001": {
+    "ID": "000001",
     "ENTRYTYPE": "inproceedings",
+    "year": "2020",
+    "date": "4-8 Aug. 2020",
     "title": "Title of a conference paper",
-    "journal": "Secondary Title (booktitle title, if applicable)",
-    "pages": "183--186",
     "author": "A. Author-One and B. Author-Two and C. Author-Three and D. Author-Four and E. Author-Five",
-    "keywords": "keyword2",
-    "year": "2020; 4-8 Aug. 2020",
     "doi": "10.1234/Random-name55555.2020.00050",
-    "ID": "conference-2020",
     "issn": "1111-3333",
+    "keywords": "keyword2, keyword2, keyword3",
+    "booktitle": "Secondary Title (booktitle title, if applicable)",
+    "pages": "183--186",
     "pubmed_id": "12345678"
   },
-  {
+  "000002": {
+    "ID": "000002",
     "ENTRYTYPE": "article",
-    "pubmed_id": "12345678",
-    "ID": "1",
+    "year": "2017",
+    "date": "Mar. 2017",
     "title": "Title of a journal paper",
-    "journal": "Secondary Title (journal title, if applicable)",
-    "pages": "14--25",
     "author": "A. Author-One and B. Author-Two and C. Author-Three",
-    "year": "2017; Mar. 2017",
+    "journal": "Secondary Title (journal title, if applicable)",
+    "journal_abbreviation": "Secondary Title (journal title, if applicable)",
     "doi": "10.1111/MC.2017.66",
+    "volume": "50",
     "number": "3",
     "issn": "1111-2222",
-    "volume": "50",
-    "journal_abbreviation": "Secondary Title (journal title, if applicable)"
+    "pages": "14--25",
+    "pubmed_id": "12345678"
   }
-]
+}

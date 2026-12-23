@@ -1,0 +1,45 @@
+PMID- 99999901
+OWN - NLM
+STAT- MEDLINE
+TI  - A synthetic randomized trial of example interventions with a title that
+      continues on a second line.
+AB  - BACKGROUND: This abstract is synthetic and long enough to wrap onto a
+      continuation line. RESULTS: Continuation lines are joined with a space.
+FAU - Doe, Jane
+AU  - Doe J
+FAU - Smith, John A
+AU  - Smith JA
+LA  - eng
+PT  - Journal Article
+PT  - Randomized Controlled Trial
+TA  - J Example Med
+JT  - Journal of example medicine
+VI  - 12
+IP  - 3
+PG  - 101-110
+DP  - 2018 Jul
+OT  - example
+OT  - synthetic data
+AID - 10.1000/jem.2018.001 [doi]
+AID - S0000-0000(18)00001-1 [pii]
+SO  - J Example Med. 2018 Jul;12(3):101-110. doi: 10.1000/jem.2018.001.
+
+PMID- 99999902
+OWN - NLM
+TI  - A second synthetic record with a single author.
+FAU - Roe, Richard
+AU  - Roe R
+LA  - eng
+PT  - Review
+JT  - Example Reviews
+VI  - 4
+PG  - 7-9
+DP  - 2020
+AID - 10.1000/er.2020.002 [doi]
+
+PMID- 99999903
+TI  - A minimal third record at the end of the file.
+AU  - Poe E
+PT  - Letter
+JT  - Example Letters
+DP  - 2021

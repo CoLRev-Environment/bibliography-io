@@ -1,0 +1,52 @@
+{
+  "000001": {
+    "pmid": "99999901",
+    "own": "NLM",
+    "STAT": "MEDLINE",
+    "title": "A synthetic randomized trial of example interventions with a title that continues on a second line.",
+    "abstract": "BACKGROUND: This abstract is synthetic and long enough to wrap onto a continuation line. RESULTS: Continuation lines are joined with a space.",
+    "FAU": "Doe, Jane; Smith, John A",
+    "author": "Doe J and Smith JA",
+    "la": "eng",
+    "type": "journal_article; randomized_controlled_trial",
+    "TA": "J Example Med",
+    "journal": "Journal of example medicine",
+    "volume": "12",
+    "number": "3",
+    "pages": "101-110",
+    "year": "2018",
+    "date": "2018 Jul",
+    "keywords": "example; synthetic data",
+    "doi": "10.1000/jem.2018.001",
+    "AID": "S0000-0000(18)00001-1 [pii]",
+    "so": "J Example Med. 2018 Jul;12(3):101-110. doi: 10.1000/jem.2018.001.",
+    "ENTRYTYPE": "article",
+    "ID": "000001"
+  },
+  "000002": {
+    "pmid": "99999902",
+    "own": "NLM",
+    "title": "A second synthetic record with a single author.",
+    "FAU": "Roe, Richard",
+    "author": "Roe R",
+    "la": "eng",
+    "type": "review",
+    "journal": "Example Reviews",
+    "volume": "4",
+    "pages": "7-9",
+    "year": "2020",
+    "doi": "10.1000/er.2020.002",
+    "ENTRYTYPE": "article",
+    "ID": "000002"
+  },
+  "000003": {
+    "pmid": "99999903",
+    "title": "A minimal third record at the end of the file.",
+    "author": "Poe E",
+    "type": "letter",
+    "journal": "Example Letters",
+    "year": "2021",
+    "ENTRYTYPE": "article",
+    "ID": "000003"
+  }
+}

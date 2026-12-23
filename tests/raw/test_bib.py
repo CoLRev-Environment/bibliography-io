@@ -1,5 +1,6 @@
 """Tests for BibTeX file APIs using format-specific fixtures."""
 
+import json
 import logging
 import warnings
 from pathlib import Path
@@ -35,25 +36,29 @@ def test_loading_preserves_duplicate_record_ids() -> None:
     }
 
 
-def test_loading_matches_expected_bibtex() -> None:
-    records = load_raw(DATA / "load.bib")
-    expected = load_raw(DATA / "load_expected.bib")
+def test_loading_matches_expected_records() -> None:
+    source = DATA / "load.bib"
+    expected = json.loads((DATA / "load_raw_expected.json").read_text(encoding="utf-8"))
 
-    assert len(records) == len(expected)
-    for record, expected_record in zip(records, expected):
-        assert record["ENTRYTYPE"] == expected_record["ENTRYTYPE"]
-        assert record["ID"].split("#", 1)[0] == expected_record["ID"].split("#", 1)[0]
-        for key, expected_value in expected_record.items():
-            if key == "ID":
-                continue
-            actual_value = record[key]
-            if isinstance(actual_value, str) and isinstance(expected_value, str):
-                assert " ".join(actual_value.split()) == " ".join(
-                    expected_value.split()
-                )
-            else:
-                assert actual_value == expected_value
-        assert set(record) >= set(expected_record)
+    assert load_raw(source) == expected
+    assert loads_raw(source.read_text(encoding="utf-8"), format="bib") == expected
+
+
+def test_load_raw_bibtex_replaces_whitespace_in_field_names() -> None:
+    records = loads_raw(
+        "@article{a,\n  key words = {x},\n  author \t name={y},\n  title = {z}\n}",
+        format="bib",
+    )
+
+    assert records == [
+        {
+            "ID": "a",
+            "ENTRYTYPE": "article",
+            "key_words": "x",
+            "author_name": "y",
+            "title": "z",
+        }
+    ]
 
 
 def test_load_raw_bibtex_with_quoted_values() -> None:
@@ -69,6 +74,30 @@ def test_load_raw_bibtex_with_quoted_values() -> None:
             "year": "2024",
         }
     ]
+
+
+def test_writer_matches_expected_bibtex(tmp_path: Path) -> None:
+    records = {
+        "example2024": {
+            "ID": "example2024",
+            "ENTRYTYPE": "article",
+            "title": "An Example",
+            "author": "Example, Alex",
+            "journal": "Example Journal",
+            "year": "2024",
+            "doi": "10.1234/example",
+            "abstract": (
+                "A first line\n   followed by an indented line\n      and a deeper one."
+            ),
+        }
+    }
+    expected = (DATA / "write_expected.bib").read_text(encoding="utf-8")
+    output = tmp_path / "written.bib"
+
+    write(records, path=output)
+
+    assert output.read_text(encoding="utf-8") == expected
+    assert to_string(records, format="bib") == expected
 
 
 def test_update_replaces_matching_records_and_preserves_other_bytes(

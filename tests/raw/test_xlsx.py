@@ -1,5 +1,6 @@
-"""Tests for Excel file APIs using the retained workbook fixture."""
+"""Tests for Excel file APIs using repository workbook fixtures."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -8,16 +9,45 @@ from bibliography_io import load_raw, write
 
 
 DATA = Path(__file__).parents[1] / "data" / "xlsx"
-ORIGINAL_DUPLICATE_FIXTURE = DATA / "load.xlsx"
+ORIGINAL_DUPLICATE_FIXTURE = DATA / "duplicate_ids.xlsx"
 
 
-def test_xlsx_load_raw_preserves_source_columns() -> None:
+def test_xlsx_fixture_load_raw() -> None:
+    pytest.importorskip("pandas")
+    expected = json.loads((DATA / "load_raw_expected.json").read_text(encoding="utf-8"))
+
+    assert load_raw(DATA / "load.xlsx") == expected
+
+
+def test_xlsx_load_raw_preserves_duplicate_ids() -> None:
     records = load_raw(ORIGINAL_DUPLICATE_FIXTURE)
 
     assert len(records) == 3
-    assert records[0]["ID"] == "Id_0001"
+    assert [record["ID"] for record in records] == ["Id_0001"] * 3
     assert records[0]["Title"] == "Paper title"
     assert records[0]["type"] == "article"
+
+
+def test_xlsx_writer_matches_expected_fixture(tmp_path: Path) -> None:
+    openpyxl = pytest.importorskip("openpyxl")
+    pytest.importorskip("pandas")
+    records = load_raw(DATA / "write_expected.bib")
+    output = tmp_path / "written.xlsx"
+
+    write(records, path=output)
+
+    actual = openpyxl.load_workbook(output)["Sheet1"]
+    expected = openpyxl.load_workbook(DATA / "write_expected.xlsx")["Sheet1"]
+    assert list(actual.iter_rows(values_only=True)) == list(
+        expected.iter_rows(values_only=True)
+    )
+    assert {
+        column: dimension.width
+        for column, dimension in actual.column_dimensions.items()
+    } == {
+        column: dimension.width
+        for column, dimension in expected.column_dimensions.items()
+    }
 
 
 def test_xlsx_writer_uses_legacy_layout_and_content_widths(tmp_path: Path) -> None:

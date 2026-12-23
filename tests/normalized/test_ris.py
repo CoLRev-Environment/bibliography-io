@@ -1,5 +1,6 @@
 """Tests for normalized RIS loading."""
 
+import json
 import re
 import warnings
 from pathlib import Path
@@ -118,6 +119,89 @@ def test_default_ris_conflicting_equivalent_tags_keep_first_and_warn(
     assert alternative not in record
 
 
+def test_default_ris_keywords_split_at_line_breaks() -> None:
+    records = loads(
+        "TY  - JOUR\nKW  - first\nsecond\nKW  - third\nER  -\n", format="ris"
+    )
+
+    assert records["000001"]["keywords"] == "first, second, third"
+
+
+def test_default_ris_maps_journal_abbreviation() -> None:
+    records = loads(
+        "TY  - JOUR\nJO  - Journal of Examples\nJA  - J. Ex.\nER  -\n", format="ris"
+    )
+
+    assert records["000001"]["journal"] == "Journal of Examples"
+    assert records["000001"]["journal_abbreviation"] == "J. Ex."
+    assert "JA" not in records["000001"]
+
+
+@pytest.mark.parametrize(
+    ("tags", "expected"),
+    [
+        ("VL  - 12\n", "12"),
+        ("VO  - 12\n", "12"),
+        ("VL  - 12\nVO  - 12\n", "12"),
+        ("VL  -\nVO  - 12\n", "12"),
+    ],
+)
+def test_default_ris_vo_is_an_alternative_to_vl(tags: str, expected: str) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        record = loads(f"TY  - JOUR\n{tags}ER  -\n", format="ris")["000001"]
+
+    assert record["volume"] == expected
+    assert not {"VL", "VO"} & set(record)
+
+
+def test_default_ris_conflicting_vo_warns_and_keeps_vl() -> None:
+    with pytest.warns(UserWarning, match="different VL and VO values; using VL"):
+        record = loads("TY  - JOUR\nVO  - 13\nVL  - 12\nER  -\n", format="ris")[
+            "000001"
+        ]
+
+    assert record["volume"] == "12"
+
+
+@pytest.mark.parametrize(
+    ("tags", "year", "date"),
+    [
+        ("PY  - 2020\n", "2020", None),
+        ("PY  - 2020\nY1  - 4-8 Aug. 2020\n", "2020", "4-8 Aug. 2020"),
+        ("PY  - 2011\nY1  - 2011\nDA  - 2011-01-01\n", "2011", "2011-01-01"),
+        ("Y1  - 2019/05/01/Spring issue\n", "2019", "2019/05/01/Spring issue"),
+        ("Y1  - 2019///\n", "2019", None),
+        ("DA  - 2018/03/01\n", "2018", "2018/03/01"),
+        ("PY  - In press\n", "In press", None),
+    ],
+)
+def test_default_ris_dates_map_to_year_and_date(
+    tags: str, year: str, date: str | None
+) -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        record = loads(f"TY  - JOUR\n{tags}ER  -\n", format="ris")["000001"]
+
+    assert record["year"] == year
+    assert record.get("date") == date
+    assert not {"PY", "Y1", "DA"} & set(record)
+
+
+def test_default_ris_conflicting_dates_warn_and_keep_preferred_tag() -> None:
+    text = "TY  - JOUR\nPY  - 2020\nY1  - 2021/01/02\nDA  - 2020/12/31\nER  -\n"
+
+    with pytest.warns(UserWarning) as caught:
+        record = loads(text, format="ris")["000001"]
+
+    assert record["year"] == "2020"
+    assert record["date"] == "2020/12/31"
+    assert [str(warning.message) for warning in caught] == [
+        "RIS record '000001' has different PY and Y1 years; using PY",
+        "RIS record '000001' has different DA and Y1 dates; using DA",
+    ]
+
+
 def test_load_ris_equivalent_tags_fixture() -> None:
     with pytest.warns(UserWarning) as caught:
         records = load(DATA / "equivalent_tags.ris")
@@ -148,12 +232,11 @@ def test_load_ris_equivalent_tags_fixture() -> None:
 
 
 def test_load_ris_fixtures() -> None:
-    records = load(DATA / "load.ris")
-    assert list(records) == ["000001", "000002"]
-    assert records["000001"]["ENTRYTYPE"] == "inproceedings"
-    assert records["000001"]["booktitle"].startswith("Secondary Title")
-    assert records["000001"]["author"].count(" and ") == 4
-    assert records["000002"]["journal"].startswith("Secondary Title")
+    source = DATA / "load.ris"
+    expected = json.loads((DATA / "load_expected.json").read_text(encoding="utf-8"))
+
+    assert load(source) == expected
+    assert loads(source.read_text(encoding="utf-8"), format="ris") == expected
 
 
 def test_ris_type_tag_normalizes_to_bibtex_entry_type() -> None:

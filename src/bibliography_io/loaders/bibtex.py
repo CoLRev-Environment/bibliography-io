@@ -60,7 +60,8 @@ def _parse_fields(
     body: str, *, field_filter: frozenset[str] | None = None
 ) -> list[tuple[str, str]]:
     """Parse field assignments while allowing arbitrarily nested braces."""
-    assignments = re.compile(r"([\w.+:-]+)\s*=\s*")
+    # Names may contain spaces or tabs (``key words``); the loader replaces them.
+    assignments = re.compile(r"([\w.+:-]+(?:[ \t]+[\w.+:-]+)*)\s*=\s*")
     parsed_fields = []
     position = 0
     while match := assignments.search(body, position):
@@ -202,7 +203,7 @@ def load_bibtex(
                 value.startswith('"') and value.endswith('"')
             ):
                 value = value[1:-1]
-            field_name = field_name.lower()
+            field_name = re.sub(r"\s+", "_", field_name.lower())
             value = value.strip()
             if field_name in mapping_fields | list_fields:
                 if not raw_value.startswith("{"):

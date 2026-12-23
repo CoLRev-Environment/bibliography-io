@@ -1,29 +1,16 @@
 """Tests for normalized CSV loading."""
 
+import json
 from pathlib import Path
 
-from bibliography_io import load
+from bibliography_io import load, loads
 
 DATA = Path(__file__).parents[1] / "data" / "csv"
 
 
 def test_load_csv_fixture() -> None:
-    records = load(DATA / "load.csv")
-    assert len(records) == 2
-    assert list(records) == ["000001", "000002"]
-    assert [record["ENTRYTYPE"] for record in records.values()] == [
-        "article",
-        "inproceedings",
-    ]
-    assert [record["pmid"] for record in records.values()] == ["11223344", "11223345"]
-    assert [record["title"] for record in records.values()] == [
-        "Paper title",
-        "Paper title",
-    ]
-    assert records["000001"]["journal"] == "MISQ"
-    assert "journal" not in records["000002"]
-    assert records["000001"]["journal_book"] == "Nature"
-    assert records["000002"]["journal_book"] == "Nature"
-    assert records["000002"]["booktitle"] == "ICIS"
-    assert records["000001"]["Citation"].startswith("Nature.")
-    assert records["000001"]["PMCID"] == "PMC1122334"
+    source = DATA / "load.csv"
+    expected = json.loads((DATA / "load_expected.json").read_text(encoding="utf-8"))
+
+    assert load(source) == expected
+    assert loads(source.read_text(encoding="utf-8"), format="csv") == expected

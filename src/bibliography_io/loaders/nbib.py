@@ -13,7 +13,6 @@ _NBIB_FIELD_MAP = {
     "TI": "title",
     "AU": "author",
     "OWN": "own",
-    "DP": "year",
     "JT": "journal",
     "SO": "so",
     "OID": "oid",
@@ -23,17 +22,28 @@ _NBIB_FIELD_MAP = {
     "IP": "number",
     "AB": "abstract",
     "DO": "doi",
-    "AID": "doi",
     "PG": "pages",
     "OT": "keywords",
 }
 
 
-def _remove_doi_qualifier(value: Any) -> Any:
-    """Remove the PubMed ``[doi]`` type suffix from an AID value."""
-    if isinstance(value, list):
-        return [_remove_doi_qualifier(item) for item in value]
-    return re.sub(r"\s+\[doi\]$", "", str(value), flags=re.IGNORECASE)
+_ID_QUALIFIER = re.compile(r"\s*\[(\w+)\]$")
+_YEAR = re.compile(r"(?<!\d)(\d{4})(?!\d)")
+
+
+def _split_article_ids(value: Any) -> tuple[list[str], list[str]]:
+    """Split AID values into DOIs, without ``[doi]``, and other identifiers."""
+    dois, others = [], []
+    for item in value if isinstance(value, list) else [value]:
+        item = str(item)
+        match = _ID_QUALIFIER.search(item)
+        if match is None:
+            dois.append(item)
+        elif match.group(1).lower() == "doi":
+            dois.append(item[: match.start()])
+        else:
+            others.append(item)
+    return dois, others
 
 
 def _append_normalized_value(record: dict[str, Any], key: str, value: Any) -> None:
@@ -52,8 +62,22 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
     for index, record in enumerate(records, start=1):
         for tag in list(record):
             value = record.pop(tag)
-            if tag == "ENTRYTYPE":
-                record[tag] = value
+            if tag == "AID":
+                # Other article IDs, such as [pii], keep their tag and qualifier.
+                for target, items in zip(("doi", "AID"), _split_article_ids(value)):
+                    if items:
+                        _append_normalized_value(
+                            record, target, items[0] if len(items) == 1 else items
+                        )
+                continue
+            if tag == "DP":
+                for item in value if isinstance(value, list) else [value]:
+                    year = _YEAR.search(str(item))
+                    _append_normalized_value(
+                        record, "year", year.group(1) if year else item
+                    )
+                    if year and str(item).strip() != year.group(1):
+                        _append_normalized_value(record, "date", item)
                 continue
             if tag == "PMID":
                 target = "pmid"
@@ -66,9 +90,8 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
                 )
             else:
                 target = _NBIB_FIELD_MAP.get(tag, tag)
-                if tag == "AID":
-                    value = _remove_doi_qualifier(value)
             _append_normalized_value(record, target, value)
+        record.setdefault("ENTRYTYPE", "article")
         record.setdefault("ID", str(index).zfill(6))
     return records
 
@@ -84,7 +107,6 @@ def load_nbib(
         match = re.match(r"^([A-Z0-9]{2,4})\s*-\s+(.*)$", line)
         if not line.strip():
             if current:
-                current.setdefault("ENTRYTYPE", "article")
                 parsed.append(current)
                 current = {}
             previous_tag = None
@@ -102,7 +124,6 @@ def load_nbib(
         tag, value = match.groups()
         if tag == "ER":
             if current:
-                current.setdefault("ENTRYTYPE", "article")
                 parsed.append(current)
                 current = {}
             previous_tag = None
@@ -116,7 +137,6 @@ def load_nbib(
             current[tag] = value
             previous_tag = tag
     if current:
-        current.setdefault("ENTRYTYPE", "article")
         parsed.append(current)
     if text.strip() and not parsed:
         raise ParseError("No NBIB records found")

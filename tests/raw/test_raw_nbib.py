@@ -1,5 +1,6 @@
-"""Tests for NBIB loading using the retained fixture."""
+"""Tests for NBIB loading and writing using repository fixtures."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -9,17 +10,25 @@ from bibliography_io.exceptions import SerializationError
 
 
 DATA = Path(__file__).parents[1] / "data" / "nbib"
+FIXTURES = ("load", "pubmed")
 
 
-def test_load_nbib_non_normalized_retains_source_tags() -> None:
-    records = load_raw(DATA / "load.nbib")
+@pytest.mark.parametrize("name", FIXTURES)
+def test_nbib_fixtures_load_raw(name: str) -> None:
+    source = DATA / f"{name}.nbib"
+    expected = json.loads(
+        (DATA / f"{name}_raw_expected.json").read_text(encoding="utf-8")
+    )
 
-    assert records[0]["ENTRYTYPE"] == "article"
-    assert records[0]["TI"] == "Paper title"
-    assert records[0]["AU"] == ["Smith, Tom", "Hunter, Shawn"]
-    assert records[0]["OT"] == ["Keyword 1", "Keyword 2", "Keyword 3"]
-    assert records[0]["DP"] == "2000"
-    assert records[0]["PMID"] == "12345678"
+    assert load_raw(source) == expected
+    assert loads_raw(source.read_text(encoding="utf-8"), format="nbib") == expected
+
+
+def test_nbib_raw_records_keep_tags_without_entrytype() -> None:
+    assert loads_raw("PMID- 1\nTI  - First\n\nPMID- 2\n", format="nbib") == [
+        {"PMID": "1", "TI": "First"},
+        {"PMID": "2"},
+    ]
 
 
 def test_nbib_repeated_publication_types_are_preserved() -> None:

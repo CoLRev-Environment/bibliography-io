@@ -1,0 +1,41 @@
+[
+  {
+    "ID": "Id_0001",
+    "Title": "A journal article",
+    "author": "Smith, Alex; Walter, Bea",
+    "Publication Year": 2021,
+    "issue": 12,
+    "type": "article",
+    "journal": "MISQ",
+    "booktitle": "",
+    "DOI": "10.1000/xlsx.001",
+    "file_name": "no file",
+    "author_count": 2
+  },
+  {
+    "ID": "Id_0002",
+    "Title": "A conference paper",
+    "author": "Doe, Jane",
+    "Publication Year": 2022,
+    "issue": "",
+    "type": "inproceedings",
+    "journal": "",
+    "booktitle": "ICIS",
+    "DOI": "",
+    "file_name": "paper.pdf",
+    "author_count": 1
+  },
+  {
+    "ID": "Id_0003",
+    "Title": "A technical report",
+    "author": "Roe, Richard; Poe, Edgar; Moe, Mia",
+    "Publication Year": 2023,
+    "issue": "",
+    "type": "techreport",
+    "journal": "",
+    "booktitle": "",
+    "DOI": "",
+    "file_name": "no file",
+    "author_count": 3
+  }
+]

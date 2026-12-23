@@ -4,7 +4,8 @@ Load BibTeX
 BibTeX input files use ``.bib``. Raw loading returns parser-level field names
 and values in source order. Entries include ``ID`` and ``ENTRYTYPE``; unknown
 fields are retained. Namespaced field names may contain dots, plus signs, and
-colons.
+colons. Field names are lowercased, and whitespace inside a field name is
+replaced with an underscore, so ``key words`` loads as ``key_words``.
 
 .. rubric:: Example file
 

@@ -55,7 +55,11 @@ _RIS_NO_SOURCE_TYPES = {
     "BLOG": "misc",
 }
 # Equivalent tags: a non-empty value wins; if both are non-empty, the first wins.
-_EQUIVALENT_TAGS = (("TI", "T1"), ("AB", "N2"))
+_EQUIVALENT_TAGS = (("TI", "T1"), ("AB", "N2"), ("VL", "VO"))
+# Date tags in order of precedence for the ``year`` and the ``date`` fields.
+_YEAR_TAGS = ("PY", "Y1", "DA")
+_DATE_TAGS = ("DA", "Y1", "PY")
+_YEAR = re.compile(r"(?<!\d)(\d{4})(?!\d)")
 
 
 def _is_blank(value: Any) -> bool:
@@ -84,21 +88,65 @@ def _resolve_equivalent_tags(record: dict[str, Any], record_id: str) -> None:
             )
 
 
+def _resolve_dates(record: dict[str, Any], record_id: str) -> None:
+    """Map PY, Y1, and DA to the four-digit ``year`` and the full ``date``."""
+    values = {}
+    for tag in _YEAR_TAGS:
+        value = record.pop(tag, None)
+        if not _is_blank(value):
+            items = value if isinstance(value, list) else [value]
+            values[tag] = "; ".join(
+                str(item).strip() for item in items if not _is_blank(item)
+            )
+    if not values:
+        return
+    years = {
+        tag: match.group(1)
+        for tag, value in values.items()
+        if (match := _YEAR.search(value))
+    }
+    year_tag = next(iter(values))
+    record["year"] = years.get(year_tag, values[year_tag])
+    for tag, year in years.items():
+        if tag != year_tag and year != record["year"]:
+            warnings.warn(
+                f"RIS record {record_id!r} has different {year_tag} and {tag} "
+                f"years; using {year_tag}",
+                UserWarning,
+                stacklevel=2,
+            )
+    # A value says more than the year unless it is the year, optionally
+    # followed by the empty month and day parts of the RIS ``YYYY///`` format.
+    date_tags = [
+        tag
+        for tag in _DATE_TAGS
+        if tag in years and values[tag].strip().rstrip("/") != years[tag]
+    ]
+    if date_tags:
+        record["date"] = values[date_tags[0]]
+        for tag in date_tags[1:]:
+            if values[tag] != record["date"]:
+                warnings.warn(
+                    f"RIS record {record_id!r} has different {date_tags[0]} and "
+                    f"{tag} dates; using {date_tags[0]}",
+                    UserWarning,
+                    stacklevel=2,
+                )
+
+
 def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Map recognized RIS tags while preserving unknown tags."""
     field_map = {
         "TI": "title",
         "T1": "title",
-        "PY": "year",
-        "Y1": "year",
-        "DA": "year",
         "AU": "author",
         "A1": "author",
         "JO": "journal",
         "JF": "journal",
-        "JA": "journal",
+        "JA": "journal_abbreviation",
         "DO": "doi",
         "VL": "volume",
+        "VO": "volume",
         "IS": "number",
         "UR": "url",
         "SN": "issn",
@@ -112,6 +160,7 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
         raw_type = str(record.pop("TY", "")).strip().upper()
         record.setdefault("ENTRYTYPE", _RIS_NO_SOURCE_TYPES.get(raw_type, "misc"))
         _resolve_equivalent_tags(record, record_id)
+        _resolve_dates(record, record_id)
         for tag, target in field_map.items():
             if target not in record and tag in record:
                 record[target] = record[tag]
@@ -121,7 +170,7 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
             "booktitle" if record.get("ENTRYTYPE") == "inproceedings" else "journal"
         )
         container_tags = (
-            ("T2",) if container_field == "booktitle" else ("JO", "JF", "JA", "T2")
+            ("T2",) if container_field == "booktitle" else ("JO", "JF", "T2")
         )
         if container_field not in record:
             for tag in container_tags:
@@ -131,13 +180,15 @@ def normalize_without_source(records: list[dict[str, Any]]) -> list[dict[str, An
         if container_field in record:
             for tag in container_tags:
                 record.pop(tag, None)
-        year = record.get("year")
-        if year is not None:
-            year_match = re.search(r"(?<!\d)(\d{4})(?!\d)", str(year))
-            if year_match:
-                record["year"] = year_match.group(1)
-        if isinstance(record.get("keywords"), list):
-            record["keywords"] = ", ".join(record["keywords"])
+        keywords = record.get("keywords")
+        if keywords is not None:
+            items = keywords if isinstance(keywords, list) else [keywords]
+            record["keywords"] = ", ".join(
+                keyword.strip()
+                for item in items
+                for keyword in str(item).splitlines()
+                if keyword.strip()
+            )
         if "pages" not in record and "SP" in record:
             record["pages"] = str(record.pop("SP")) + (
                 f"--{record.pop('EP')}" if "EP" in record else ""
@@ -160,11 +211,20 @@ def load_ris(
     """Load RIS records, optionally mapping tags to bibliography fields."""
     parsed = []
     record: dict[str, Any] = {}
+    previous_tag: str | None = None
     for line in text.splitlines() + ["ER  - "]:
         match = re.match(r"^\s*([A-Z0-9]{2,4})\s+-\s?(.*)$", line)
         if not match:
+            # An untagged line inside a record continues the previous value.
+            if record and previous_tag is not None and line.strip():
+                previous = record[previous_tag]
+                if isinstance(previous, list):
+                    previous[-1] = f"{previous[-1]}\n{line}" if previous[-1] else line
+                else:
+                    record[previous_tag] = f"{previous}\n{line}" if previous else line
             continue
         tag, value = match.groups()
+        previous_tag = tag
         if tag == "TY":
             if record:
                 parsed.append(record)
@@ -173,6 +233,7 @@ def load_ris(
             if record:
                 parsed.append(record)
             record = {}
+            previous_tag = None
         elif tag == "ID":
             record["ID"] = value
         else:

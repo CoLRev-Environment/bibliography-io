@@ -12,7 +12,7 @@
       "D. Author-Four",
       "E. Author-Five"
     ],
-    "KW": "keyword2",
+    "KW": "keyword2\nkeyword2\nkeyword3",
     "PY": "2020",
     "DO": "10.1234/Random-name55555.2020.00050",
     "ID": "conference-2020",

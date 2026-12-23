@@ -2,8 +2,8 @@ Load NBIB (PubMed)
 ==================
 
 NBIB files use PubMed's tag-value syntax and usually have the ``.nbib`` suffix.
-Raw records preserve tags and repeated values. Indented continuation lines are
-joined to the preceding value.
+Raw records preserve tags and repeated values and receive no ``ID`` or
+``ENTRYTYPE``. Indented continuation lines are joined to the preceding value.
 
 .. rubric:: Example file
 
@@ -26,6 +26,10 @@ joined to the preceding value.
    from_text = loads_raw("PMID- 12345678\nTI  - Example\nER  -", format="nbib")
 
 Repeated tags such as ``AU``, ``OT``, and ``PT`` appear as lists in raw
-records. Normalized loading maps known PubMed tags to bibliography fields and
-assigns sequential IDs (``000001``, ``000002``, ...); the PMID is kept in the
-``pmid`` field. See :doc:`../exports/nbib` for serialization and field support.
+records. Normalized loading maps known PubMed tags to bibliography fields,
+assigns ``ENTRYTYPE`` ``article`` and sequential IDs (``000001``, ``000002``,
+...); the PMID is kept in the ``pmid`` field. ``AID`` values qualified with ``[doi]`` or without a qualifier
+map to ``doi``; other article identifiers, such as ``[pii]``, keep the ``AID``
+tag and their qualifier. ``DP`` is reduced to its four-digit ``year``; when it
+holds more, such as ``2018 Jul``, the full value is kept as ``date``. See
+:doc:`../exports/nbib` for serialization and field support.

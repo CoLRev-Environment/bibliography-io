@@ -25,5 +25,16 @@ fields and assigns sequential IDs when records do not supply IDs.
    normalized = load("references.ris")
    from_text = loads_raw("TY  - JOUR\nTI  - Example\nER  -", format="ris")
 
-Repeated tags, such as authors, appear as lists in raw records. Use the raw
-APIs when source tags and repeated values need to be inspected directly.
+Repeated tags, such as authors, appear as lists in raw records. A line without
+a tag inside a record continues the previous value and is joined to it with a
+newline; lines outside records, such as record numbers, are ignored. Use the
+raw APIs when source tags and repeated values need to be inspected directly.
+
+Normalized loading reduces the first of ``PY``, ``Y1``, and ``DA`` to its
+four-digit ``year`` when it contains one. When ``DA``, ``Y1``, or ``PY`` holds
+more than the year, such as ``4-8 Aug. 2020``, the first of them in that order
+is kept as ``date``. ``JA`` maps to ``journal_abbreviation``, and ``VO`` is an
+alternative to ``VL`` for ``volume``. ``KW`` values are split into keywords at
+line breaks. When equivalent tags (``TI`` and ``T1``, ``AB`` and ``N2``, ``VL``
+and ``VO``) or the date tags hold different values, the preferred tag is kept
+and a ``UserWarning`` names the record.

@@ -24,7 +24,9 @@ Excel loading requires the optional ``excel`` extra:
      - 2024
 
 Excel is file-only; ``loads_raw()`` does not accept workbook contents as text.
-Raw records preserve worksheet order.
+Raw records preserve worksheet order. Each value keeps its cell's type, so an
+integer stays an integer even when other cells in its column are blank; blank
+cells are empty strings.
 
 .. code-block:: python
 

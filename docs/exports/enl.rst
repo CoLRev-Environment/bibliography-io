@@ -20,6 +20,10 @@ The writer emits supported EndNote tags.
    text = to_string(records, format="enl")
    write(records, path="references.enl")
 
+Entry types are written as EndNote reference types, for example
+``inproceedings`` as ``Conference Paper`` and ``proceedings`` as
+``Conference Proceeding``. Entry types without a matching reference type, such
+as ``misc``, are written as ``Generic``.
 Repeated authors and keywords are written as repeated tags. Unknown fields are
 skipped with a warning. Records are sorted by ID by default; use
 ``sort_by_id=False`` to preserve input order. EndNote import (``.enw``) and

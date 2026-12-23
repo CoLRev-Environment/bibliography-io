@@ -29,6 +29,7 @@ def test_enw_fixtures_load_normalized(name: str) -> None:
         ("Edited Book", "book"),
         ("Book Section", "incollection"),
         ("Conference Paper", "inproceedings"),
+        ("Conference Proceeding", "inproceedings"),
         ("Conference Proceedings", "inproceedings"),
         ("Thesis", "phdthesis"),
         ("Report", "techreport"),
@@ -42,6 +43,15 @@ def test_enw_reference_types(reference_type: str, entrytype: str) -> None:
     records = loads(f"%0 {reference_type}\n%T Title\n", format="enw")
 
     assert records["000001"]["ENTRYTYPE"] == entrytype
+
+
+def test_enw_records_without_blank_line_get_their_own_ids() -> None:
+    records = loads("%0 Journal Article\n%T First\n%0 Book\n%T Second\n", format="enw")
+
+    assert records == {
+        "000001": {"ID": "000001", "ENTRYTYPE": "article", "title": "First"},
+        "000002": {"ID": "000002", "ENTRYTYPE": "book", "title": "Second"},
+    }
 
 
 def test_enw_record_without_reference_type_is_misc() -> None:

@@ -15,11 +15,13 @@ Notable changes to bibliography-io are documented here.
   ``UserWarning``.
 - Add loading of EndNote import files (``format="enw"``, ``.enw`` suffix).
   Raw loading keeps every tag, including punctuation tags such as ``%@``, and
-  joins untagged continuation lines to the previous value with a newline.
-  ``load()`` and ``loads()`` map all documented EndNote tags to readable
-  fields with sequential IDs and map ``Conference Paper`` and
-  ``Conference Proceedings`` to ``inproceedings``. EndNote XML uses the same
-  reference-type mapping.
+  joins untagged continuation lines to the previous value with a newline. A
+  second ``%0`` starts a new record when the record began with ``%0``;
+  otherwise ``ParseError`` names the line and asks for a blank line between
+  records. ``load()`` and ``loads()`` map all documented EndNote tags to
+  readable fields with sequential IDs and map ``Conference Paper``,
+  ``Conference Proceeding``, and ``Conference Proceedings`` to
+  ``inproceedings``. EndNote XML uses the same reference-type mapping.
 - Add loading of Web of Science field-tagged exports (``format="ciw"``,
   ``.ciw`` suffix; pass ``format="ciw"`` for plain-text ``.txt`` exports).
   Raw loading keeps every record tag and joins indented continuation lines to
@@ -58,6 +60,60 @@ Notable changes to bibliography-io are documented here.
   ``software`` and ``dataset`` instead of ``misc``. The RIS and ENL writers
   write these entry types as ``COMP``/``DATA`` and
   ``Computer Program``/``Dataset`` instead of ``GEN``/``Generic``.
+- ``load()`` and ``loads()`` map ENL reference types like ENW, so types such
+  as ``Conference Paper``, ``Electronic Article``, ``Edited Book``, and
+  ``Unpublished Work`` no longer become ``misc``. In ENL,
+  ``Conference Proceedings`` and ``Conference Proceeding`` map to
+  ``inproceedings`` instead of ``proceedings``; ``Inproceedings`` still maps
+  to ``inproceedings``.
+- The ENL writer writes ``inproceedings`` as ``Conference Paper`` and
+  ``proceedings`` as ``Conference Proceeding``, EndNote's reference types,
+  instead of ``Inproceedings`` and ``Conference Proceedings``. Written
+  ``proceedings`` records load as ``inproceedings``.
+- ``load()`` and ``loads()`` keep RIS dates that hold more than the year in a
+  ``date`` field: the first of ``DA``, ``Y1``, and ``PY`` with more than the
+  year, such as ``4-8 Aug. 2020``. ``year`` remains the four-digit year of the
+  first of ``PY``, ``Y1``, and ``DA``. A ``UserWarning`` names the record when
+  these tags hold different years or dates.
+- ``load()`` and ``loads()`` map the RIS tag ``JA`` to
+  ``journal_abbreviation`` instead of using it as a fallback for ``journal``,
+  and treat ``VO`` as an alternative to ``VL`` for ``volume``: ``VL`` takes
+  precedence, and a ``UserWarning`` names the record when the values differ.
+- ``load()`` and ``loads()`` reduce the NBIB ``DP`` tag to its four-digit
+  ``year`` and keep a fuller value, such as ``2018 Jul``, in ``date``.
+- ENL records without a reference type (``%0``) have ``ENTRYTYPE`` ``misc``
+  instead of ``article`` or ``inproceedings``, matching ENW. ``load_raw()``
+  and ``loads_raw()`` no longer add ``ENTRYTYPE`` to ENL records.
+- ``load_raw()`` and ``loads_raw()`` no longer add ``ENTRYTYPE`` to NBIB
+  records; ``load()`` and ``loads()`` still assign ``article``.
+- BibTeX loading replaces whitespace in field names with underscores, so
+  ``key words`` loads as ``key_words``. ``write_primary()`` and ``update()``
+  raise ``RecordValidationError`` for field names containing whitespace.
+
+### Fixed
+
+- RIS lines without a tag inside a record continue the previous value instead
+  of being dropped; ``load()`` and ``loads()`` split ``KW`` values into
+  keywords at line breaks.
+- BibTeX field names containing whitespace no longer lose their first words
+  (``key words`` loaded as ``words``).
+- ``load()`` and ``loads()`` map only NBIB ``AID`` values qualified with
+  ``[doi]`` or without a qualifier to ``doi``. Other article identifiers, such
+  as ``[pii]``, keep the ``AID`` tag instead of being added to ``doi``.
+- ENL records joined without a blank line no longer fail with an unrelated
+  ``ParseError``. A second ``%0`` starts a new record when the record began
+  with ``%0``; otherwise ``ParseError`` names the line and asks for a blank
+  line between records.
+- ENL lines without a tag continue the previous value, joined with a newline,
+  instead of being dropped, so multi-line keywords and abstracts are kept.
+  ``load()`` and ``loads()`` split ``%K`` values into keywords at line breaks.
+- ENL tags without a value, such as a bare ``%0``, are read as empty values
+  instead of being dropped, and ``load()`` and ``loads()`` ignore whitespace
+  around ENL reference types, so ``Journal Article`` followed by spaces maps
+  to ``article`` instead of ``misc``.
+- Excel loading keeps integers as integers in columns with blank cells instead
+  of turning them into floats, which ``load()`` and ``loads()`` rendered as
+  ``12.0``.
 
 ## 0.6.0 — 2026-12-21
 

@@ -69,6 +69,17 @@ def test_endnote_xml_unknown_reference_type_is_misc() -> None:
     assert record == {"ID": "000001", "ENTRYTYPE": "misc", "title": "A page"}
 
 
+def test_endnote_xml_conference_proceeding_is_inproceedings() -> None:
+    record = _load_one(
+        "<xml><records><record>"
+        '<ref-type name="Conference Proceeding">10</ref-type>'
+        "<titles><title>A paper</title></titles>"
+        "</record></records></xml>"
+    )
+
+    assert record == {"ID": "000001", "ENTRYTYPE": "inproceedings", "title": "A paper"}
+
+
 def test_endnote_xml_computer_program_is_software() -> None:
     record = _load_one(
         "<xml><records><record>"

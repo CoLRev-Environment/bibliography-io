@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e ".[test,excel,cff]"
+      - run: python -m pip install -e ".[test,excel,cff,markdown]"
       - run: pytest
 
   build-and-wheel-smoke:

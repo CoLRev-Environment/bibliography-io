@@ -41,6 +41,32 @@ def test_enw_continuation_lines_are_joined_with_newlines() -> None:
     )
 
 
+def test_enw_second_reference_type_starts_a_new_record() -> None:
+    text = "%0 Journal Article\n%T First\n%0 Book\n%T Second\n%0 Report\n"
+
+    assert loads_raw(text, format="enw") == [
+        {"0": "Journal Article", "T": "First"},
+        {"0": "Book", "T": "Second"},
+        {"0": "Report"},
+    ]
+
+
+def test_enw_second_reference_type_in_record_not_starting_with_it_is_an_error() -> None:
+    text = (
+        "%T First\n%0 Journal Article\n\nignored\n%T Second\n%0 Journal Article\n"
+        "%T Third\n%0 Book\n"
+    )
+
+    with pytest.raises(
+        ParseError,
+        match=(
+            r"^ENW line 8 starts a second reference type \(%0\) in the record that "
+            r"begins on line 5; separate records with a blank line$"
+        ),
+    ):
+        loads_raw(text, format="enw")
+
+
 def test_enw_continuation_after_repeated_tag_extends_last_value() -> None:
     records = loads_raw("%K first\n%K second\nthird\n", format="enw")
 

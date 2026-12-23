@@ -718,11 +718,16 @@ def _validate_primary_record_values(
     mapping_fields: frozenset[str],
     list_fields: frozenset[str],
 ) -> None:
-    """Require strings for primary values outside declared structures."""
+    """Require BibTeX field names and string values outside declared structures."""
     structured_fields = mapping_fields | list_fields
     for record in records:
         record_id = record.get("ID")
         for field, value in record.items():
+            if any(char.isspace() for char in str(field)):
+                raise RecordValidationError(
+                    f"primary record {record_id!r} field name {field!r} must not "
+                    "contain whitespace"
+                )
             if field in {"ID", "ENTRYTYPE"} or field in structured_fields:
                 continue
             if not isinstance(value, str):

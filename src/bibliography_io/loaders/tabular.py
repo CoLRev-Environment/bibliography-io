@@ -140,7 +140,13 @@ def load_excel(source: Path, format: str) -> list[dict[str, Any]]:
     try:
         import pandas as pd
 
-        rows = pd.read_excel(source).fillna("").to_dict(orient="records")
+        # Object columns keep each cell's type: integers in columns with blank
+        # cells are not turned into floats.
+        frame = pd.read_excel(source, dtype=object)
+        rows = [
+            {key: "" if pd.isna(value) else value for key, value in row.items()}
+            for row in frame.to_dict(orient="records")
+        ]
         return _records_from_un_normalized_list(rows)
     except ImportError as exc:
         raise OptionalBackendUnavailableError(

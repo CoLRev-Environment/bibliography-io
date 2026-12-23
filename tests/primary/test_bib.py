@@ -311,6 +311,37 @@ def test_primary_round_trip_preserves_plus_and_colon_field_names(
     assert bibio.load_primary(output) == records
 
 
+def test_primary_round_trip_preserves_multiline_indentation(tmp_path: Path) -> None:
+    records = {
+        "example": {
+            "ID": "example",
+            "ENTRYTYPE": "article",
+            "abstract": "A first line\n   indented line\n      deeper line",
+        }
+    }
+    output = tmp_path / "multiline.bib"
+
+    write_primary(records, path=output)
+    assert bibio.load_primary(output) == records
+
+    update(output, records)
+    assert bibio.load_primary(output) == records
+
+
+def test_primary_writer_and_update_reject_whitespace_in_field_names(
+    tmp_path: Path,
+) -> None:
+    records = {"one": {"ID": "one", "ENTRYTYPE": "article", "key words": "x"}}
+    output = tmp_path / "primary.bib"
+    message = "primary record 'one' field name 'key words' must not contain whitespace"
+
+    with pytest.raises(bibio.RecordValidationError, match=message):
+        write_primary(records, path=output)
+    with pytest.raises(bibio.RecordValidationError, match=message):
+        update(output, records)
+    assert not output.exists()
+
+
 def test_primary_writer_sorts_ids_by_default(tmp_path: Path) -> None:
     records = {
         "z-last": {"ID": "z-last", "ENTRYTYPE": "article", "title": "Last"},
