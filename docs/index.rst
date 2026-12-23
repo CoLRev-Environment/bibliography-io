@@ -40,8 +40,8 @@ Install the base bibliography-io package with:
 
    python -m pip install bibliography-io
 
-Additional instructions are available for :doc:`Markdown <raw_data/markdown>`
-and :doc:`Excel <raw_data/excel>`.
+Additional instructions are available for :doc:`Markdown <raw_data/markdown>`,
+:doc:`Excel <raw_data/excel>`, and :doc:`CFF <raw_data/cff>`.
 
 Quick example
 -------------
@@ -141,6 +141,7 @@ results it came from; see :ref:`structured-bibtex-fields`.
    raw_data/json
    raw_data/xml
    raw_data/rdf
+   raw_data/cff
    raw_data/markdown
 
 .. toctree::

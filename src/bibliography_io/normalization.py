@@ -28,6 +28,7 @@ READ_FORMATS = {
     "md",
     "xml",
     "rdf",
+    "cff",
 }
 ALIASES = {"bibtex": "bib", "markdown": "md", "excel": "xlsx", "endnote": "enl"}
 

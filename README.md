@@ -106,6 +106,7 @@ Formats requiring extra dependencies:
 
 - Excel (`.xls`, `.xlsx`) — requires `pip install bibliography-io[excel]`; `.xls` is load only
 - Markdown (`.md`) — loading requires `pip install bibliography-io[markdown]`; writing produces tables
+- CFF / Citation File Format (`.cff`) — load only; requires `pip install bibliography-io[cff]`
 
 Markdown table writing is built into bibliography-io.
 Markdown reference-list parsing requires the optional Markdown extra and a

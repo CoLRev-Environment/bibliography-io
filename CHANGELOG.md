@@ -37,6 +37,13 @@ Notable changes to bibliography-io are documented here.
 - Add loading of tab-separated values (``format="tsv"``, ``.tsv`` suffix).
   Rows are read like CSV with tab separators, including quoted cells, and
   ``load()`` and ``loads()`` apply the CSV field aliases and normalization.
+- Add loading of Citation File Format files (``format="cff"``, ``.cff``
+  suffix, such as ``CITATION.cff``), which requires the new optional ``cff``
+  extra (PyYAML). Raw loading returns the file as one record with values kept
+  as written. ``load()`` and ``loads()`` map the described software or dataset
+  to one record with ``ENTRYTYPE`` ``software`` or ``dataset``. Author details
+  other than names, further identifiers, the preferred citation, and
+  references are dropped and listed in a ``UserWarning``.
 
 ### Changed
 

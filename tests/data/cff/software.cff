@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "ExampleTool: A toolkit for example workflows"
+abstract: >-
+  ExampleTool supports example workflows
+  across several steps.
+authors:
+  - family-names: Doe
+    given-names: Jane
+    orcid: "https://orcid.org/0000-0000-0000-0001"
+    affiliation: Example University
+  - family-names: Beethoven
+    given-names: Ludwig
+    name-particle: van
+    name-suffix: Jr.
+  - name: The Example Consortium
+    website: "https://example.org"
+contact:
+  - family-names: Doe
+    given-names: Jane
+    email: jane.doe@example.org
+version: 1.10
+date-released: 2024-03-15
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.1234567
+    description: Concept DOI for all versions.
+  - type: doi
+    value: 10.5281/zenodo.1234568
+  - type: swh
+    value: "swh:1:rel:99f6850374dc6597af01bd0ee1d3fc0699301b9f"
+url: "https://example.org/exampletool"
+repository-code: "https://github.com/example/exampletool"
+keywords:
+  - literature reviews
+  - bibliographies
+license: MIT
+commit: 1ff847d81f29c45a3a1a5ce73d38e45c2f319bba

@@ -1,0 +1,49 @@
+[
+  {
+    "cff-version": "1.2.0",
+    "message": "If you use this software, please cite our article in the Journal of Examples.",
+    "title": "ExampleDedupe: Deduplicating example records",
+    "authors": [
+      {
+        "family-names": "Doe",
+        "given-names": "Jane"
+      }
+    ],
+    "doi": "10.5281/zenodo.7654321",
+    "license": [
+      "MIT",
+      "Apache-2.0"
+    ],
+    "preferred-citation": {
+      "type": "article",
+      "authors": [
+        {
+          "family-names": "Doe",
+          "given-names": "Jane"
+        }
+      ],
+      "title": "ExampleDedupe: Deduplicating example records",
+      "journal": "Journal of Examples",
+      "date-published": "2024-05-22",
+      "doi": "10.1234/joe.06318",
+      "issue": "97",
+      "volume": "9",
+      "start": "6318",
+      "publisher": {
+        "name": "Example Journals"
+      }
+    },
+    "references": [
+      {
+        "type": "software",
+        "title": "ExampleTool",
+        "authors": [
+          {
+            "name": "The Example Consortium"
+          }
+        ],
+        "version": "1.10"
+      }
+    ]
+  }
+]

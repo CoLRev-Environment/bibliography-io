@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e ".[test,excel]"
+      - run: python -m pip install -e ".[test,excel,cff]"
       - run: pytest
 
   build-and-wheel-smoke:
@@ -59,6 +59,7 @@ jobs:
 
           assert importlib.util.find_spec("colrev") is None
           assert importlib.util.find_spec("grobid_tei") is None
+          assert importlib.util.find_spec("yaml") is None
           assert not entry_points().select(
               group="bibliography_io.backends", name="markdown"
           )
@@ -88,4 +89,11 @@ jobs:
                   pass
               else:
                   raise AssertionError("Markdown backend should not be installed")
+
+              try:
+                  bibliography_io.loads_raw("cff-version: 1.2.0", format="cff")
+              except OptionalBackendUnavailableError:
+                  pass
+              else:
+                  raise AssertionError("PyYAML should not be installed")
           PY

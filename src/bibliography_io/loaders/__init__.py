@@ -83,6 +83,10 @@ def load_string(
             from .rdf import load_rdf
 
             result = load_rdf(string)
+        elif format == "cff":
+            from .cff import load_cff
+
+            result = load_cff(string)
         else:
             raise UnsupportedFormatError(f"Reading {format} is unsupported")
         if not normalize:

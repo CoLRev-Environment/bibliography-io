@@ -1,0 +1,10 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "software",
+    "title": "ExampleDedupe: Deduplicating example records",
+    "author": "Doe, Jane",
+    "doi": "10.5281/zenodo.7654321",
+    "license": "MIT; Apache-2.0"
+  }
+}

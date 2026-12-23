@@ -1,0 +1,19 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "software",
+    "title": "ExampleTool: A toolkit for example workflows",
+    "author": "Doe, Jane and van Beethoven, Jr., Ludwig and The Example Consortium",
+    "url": "https://example.org/exampletool",
+    "doi": "10.5281/zenodo.1234567",
+    "year": "2024",
+    "date": "2024-03-15",
+    "contact": "Doe, Jane",
+    "abstract": "ExampleTool supports example workflows across several steps.",
+    "version": "1.10",
+    "repository_code": "https://github.com/example/exampletool",
+    "keywords": "literature reviews; bibliographies",
+    "license": "MIT",
+    "commit": "1ff847d81f29c45a3a1a5ce73d38e45c2f319bba"
+  }
+}
