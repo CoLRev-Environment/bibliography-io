@@ -20,6 +20,13 @@ Notable changes to bibliography-io are documented here.
   fields with sequential IDs and map ``Conference Paper`` and
   ``Conference Proceedings`` to ``inproceedings``. EndNote XML uses the same
   reference-type mapping.
+- Add loading of Web of Science field-tagged exports (``format="ciw"``,
+  ``.ciw`` suffix; pass ``format="ciw"`` for plain-text ``.txt`` exports).
+  Raw loading keeps every record tag and joins indented continuation lines to
+  the previous value with a newline. ``load()`` and ``loads()`` map the
+  publication and document types to ``ENTRYTYPE`` and all Web of Science Core
+  Collection tags to readable fields with sequential IDs; ``UT`` maps to
+  ``accession_number``.
 
 ### Changed
 

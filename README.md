@@ -95,6 +95,7 @@ Each format can be loaded and written unless noted otherwise.
 - EndNote import (`.enw`) — load only
 - EndNote tagged text (`.txt`) — load only
 - NBIB (`.nbib`)
+- CIW / Web of Science (`.ciw`) — load only
 - JSON (`.json`)
 - CSV (`.csv`)
 - XML: EndNote, PubMed, MODS (`.xml`) — load only

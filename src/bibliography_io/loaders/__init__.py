@@ -47,6 +47,10 @@ def load_string(
             from .enw import load_enw
 
             result = load_enw(string)
+        elif format == "ciw":
+            from .ciw import load_ciw
+
+            result = load_ciw(string)
         elif format == "nbib":
             from .nbib import load_nbib
 

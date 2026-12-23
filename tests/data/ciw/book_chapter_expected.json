@@ -1,0 +1,40 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "incollection",
+    "author_abbreviated": "Lee, M and Garcia, A",
+    "author": "Lee, Min and Garcia, Ana",
+    "book_author_abbreviated": "White, D",
+    "book_author": "White, Dana",
+    "editor": "White, D",
+    "book_group_author": "Example Review Group",
+    "title": "Methods for example reviews",
+    "booktitle": "HANDBOOK OF EXAMPLE METHODS",
+    "series": "Example Methods Series",
+    "language": "English",
+    "document_type": "Book Chapter",
+    "publisher": "EXAMPLE PRESS",
+    "address": "EXAMPLE CITY",
+    "publisher_address": "2 SAMPLE ROAD, EXAMPLE CITY, GERMANY",
+    "isbn": "978-0-00-000000-2",
+    "year": "2022",
+    "pages": "45--67",
+    "book_doi": "10.1234/handbook.2022",
+    "chapter_count": "12",
+    "accession_number": "WOS:000123456700006"
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "book",
+    "book_author_abbreviated": "Nguyen, T",
+    "book_author": "Nguyen, T",
+    "title": "Example methods: a book",
+    "booktitle": "EXAMPLE METHODS: A BOOK",
+    "document_type": "Book",
+    "publisher": "EXAMPLE PRESS",
+    "isbn": "978-0-00-000000-4",
+    "year": "2020",
+    "page_count": "250",
+    "accession_number": "WOS:000123456700007"
+  }
+}

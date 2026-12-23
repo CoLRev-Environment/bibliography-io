@@ -12,6 +12,7 @@ UNSUPPORTED_PRIMARY_FORMATS = (
     "ris",
     "enl",
     "enw",
+    "ciw",
     "txt",
     "md",
     "csv",

@@ -1,0 +1,38 @@
+[
+  {
+    "PT": "B",
+    "AU": "Lee, M\nGarcia, A",
+    "AF": "Lee, Min\nGarcia, Ana",
+    "BA": "White, D",
+    "BF": "White, Dana",
+    "BE": "White, D",
+    "GP": "Example Review Group",
+    "TI": "Methods for example reviews",
+    "SO": "HANDBOOK OF EXAMPLE METHODS",
+    "SE": "Example Methods Series",
+    "LA": "English",
+    "DT": "Book Chapter",
+    "PU": "EXAMPLE PRESS",
+    "PI": "EXAMPLE CITY",
+    "PA": "2 SAMPLE ROAD, EXAMPLE CITY, GERMANY",
+    "BN": "978-0-00-000000-2",
+    "PY": "2022",
+    "BP": "45",
+    "EP": "67",
+    "D2": "10.1234/handbook.2022",
+    "P2": "12",
+    "UT": "WOS:000123456700006"
+  },
+  {
+    "PT": "B",
+    "BA": "Nguyen, T",
+    "TI": "Example methods: a book",
+    "SO": "EXAMPLE METHODS: A BOOK",
+    "DT": "Book",
+    "PU": "EXAMPLE PRESS",
+    "BN": "978-0-00-000000-4",
+    "PY": "2020",
+    "PG": "250",
+    "UT": "WOS:000123456700007"
+  }
+]

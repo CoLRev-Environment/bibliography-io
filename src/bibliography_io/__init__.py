@@ -196,6 +196,11 @@ def _normalize_without_source(
 
         records = format_normalizer(records)
 
+    elif format_name == "ciw":
+        from .loaders.ciw import normalize_without_source as format_normalizer
+
+        records = format_normalizer(records)
+
     elif format_name == "nbib":
         from .loaders.nbib import normalize_without_source as format_normalizer
 
