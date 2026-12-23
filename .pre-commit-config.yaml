@@ -3,9 +3,9 @@ repos:
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: ^tests/.*/data/
+        exclude: ^tests/(.*/)?data/
       - id: end-of-file-fixer
-        exclude: ^tests/.*/data/
+        exclude: ^tests/(.*/)?data/
       - id: check-yaml
       - id: check-toml
       - id: check-merge-conflict
