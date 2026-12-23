@@ -75,6 +75,10 @@ def load_string(
             from .xml import load_xml
 
             result = load_xml(string)
+        elif format == "rdf":
+            from .rdf import load_rdf
+
+            result = load_rdf(string)
         else:
             raise UnsupportedFormatError(f"Reading {format} is unsupported")
         if not normalize:

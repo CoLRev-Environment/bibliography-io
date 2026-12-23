@@ -27,6 +27,13 @@ Notable changes to bibliography-io are documented here.
   publication and document types to ``ENTRYTYPE`` and all Web of Science Core
   Collection tags to readable fields with sequential IDs; ``UT`` maps to
   ``accession_number``.
+- Add loading of Zotero RDF exports (``format="rdf"``, ``.rdf`` suffix). Raw
+  loading returns each Zotero item except attachments and notes, with
+  references to journals, attachments, and notes replaced by those nodes.
+  ``load()`` and ``loads()`` map item types to ``ENTRYTYPE`` and item fields
+  to bibliography fields with sequential IDs; Zotero's Extra field maps to
+  ``extra``. Attachments, notes, and related items are dropped and listed in
+  a ``UserWarning``.
 
 ### Changed
 

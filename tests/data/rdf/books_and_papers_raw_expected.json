@@ -1,0 +1,236 @@
+[
+  {
+    "@about": "urn:isbn:978-0-00-000000-4",
+    "itemType": "book",
+    "isPartOf": {
+      "Series": {
+        "title": "Example Methods Series",
+        "identifier": "4"
+      }
+    },
+    "publisher": {
+      "Organization": {
+        "adr": {
+          "Address": {
+            "locality": "Example City"
+          }
+        },
+        "name": "Example Press"
+      }
+    },
+    "editors": {
+      "Seq": {
+        "li": [
+          {
+            "Person": {
+              "surname": "Brown",
+              "givenName": "Chris"
+            }
+          },
+          {
+            "Person": {
+              "surname": "White",
+              "givenName": "Dana"
+            }
+          }
+        ]
+      }
+    },
+    "title": "Handbook of Example Methods",
+    "edition": "2",
+    "date": "2022",
+    "numPages": "250",
+    "identifier": "ISBN 978-0-00-000000-4"
+  },
+  {
+    "@about": "#item_41",
+    "itemType": "bookSection",
+    "isPartOf": {
+      "Book": {
+        "title": "Handbook of Example Methods",
+        "identifier": "ISBN 978-0-00-000000-4"
+      }
+    },
+    "publisher": {
+      "Organization": {
+        "adr": {
+          "Address": {
+            "locality": "Example City"
+          }
+        },
+        "name": "Example Press"
+      }
+    },
+    "authors": {
+      "Seq": {
+        "li": {
+          "Person": {
+            "surname": "Garcia",
+            "givenName": "Ana"
+          }
+        }
+      }
+    },
+    "editors": {
+      "Seq": {
+        "li": {
+          "Person": {
+            "surname": "Brown",
+            "givenName": "Chris"
+          }
+        }
+      }
+    },
+    "seriesEditors": {
+      "Seq": {
+        "li": {
+          "Person": {
+            "surname": "Black",
+            "givenName": "Sam"
+          }
+        }
+      }
+    },
+    "title": "Methods for example reviews",
+    "date": "2022",
+    "pages": "45-67"
+  },
+  {
+    "@about": "#item_42",
+    "itemType": "thesis",
+    "publisher": {
+      "Organization": {
+        "name": "Example University",
+        "adr": {
+          "Address": {
+            "locality": "Example City"
+          }
+        }
+      }
+    },
+    "authors": {
+      "Seq": {
+        "li": {
+          "Person": {
+            "surname": "Nguyen",
+            "givenName": "Thi"
+          }
+        }
+      }
+    },
+    "title": "A thesis on example methods",
+    "type": "Ph.D. thesis",
+    "date": "2020-05-01"
+  },
+  {
+    "@about": "#item_43",
+    "itemType": "report",
+    "publisher": {
+      "Organization": {
+        "name": "Example Institute"
+      }
+    },
+    "authors": {
+      "Seq": {
+        "li": {
+          "Person": {
+            "surname": "Grey",
+            "givenName": "Alex"
+          }
+        }
+      }
+    },
+    "title": "An example technical report",
+    "number": "TR-7",
+    "type": "Technical report",
+    "date": "2021"
+  },
+  {
+    "@about": "https://doi.org/10.1234/ices.2023.45",
+    "itemType": "conferencePaper",
+    "isPartOf": {
+      "Journal": {
+        "title": "Proceedings of the International Conference on Example Systems",
+        "identifier": [
+          "DOI 10.1234/ices.2023.45",
+          "ISBN 978-0-00-000000-1"
+        ]
+      }
+    },
+    "authors": {
+      "Seq": {
+        "li": {
+          "Person": {
+            "surname": "Garcia",
+            "givenName": "Ana"
+          }
+        }
+      }
+    },
+    "title": "Screening support for example reviews",
+    "date": "2023",
+    "presentedAt": {
+      "Conference": {
+        "title": "International Conference on Example Systems"
+      }
+    },
+    "pages": "45-52",
+    "identifier": {
+      "URI": {
+        "value": "https://doi.org/10.1234/ices.2023.45"
+      }
+    }
+  },
+  {
+    "@about": "#item_45",
+    "itemType": "conferencePaper",
+    "authors": {
+      "Seq": {
+        "li": {
+          "Person": {
+            "surname": "Black",
+            "givenname": "Sam"
+          }
+        }
+      }
+    },
+    "title": [
+      "An older conference paper",
+      "Proceedings of the Example Workshop"
+    ],
+    "date": "2010",
+    "presentedAt": {
+      "Conference": {
+        "title": "Example Workshop"
+      }
+    },
+    "identifier": "DOI 10.1234/ew.2010.3"
+  },
+  {
+    "@about": "https://example.org/guide",
+    "itemType": "webpage",
+    "isPartOf": {
+      "Website": {
+        "title": "Example Guides"
+      }
+    },
+    "authors": {
+      "Seq": {
+        "li": {
+          "Person": {
+            "surname": "Example Review Group"
+          }
+        }
+      }
+    },
+    "title": "Guide to example reviews",
+    "type": "Guideline",
+    "date": "2024",
+    "identifier": {
+      "URI": {
+        "value": "https://example.org/guide"
+      }
+    },
+    "dateSubmitted": "2024-06-01"
+  }
+]

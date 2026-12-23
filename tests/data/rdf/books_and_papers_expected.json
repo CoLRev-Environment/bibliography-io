@@ -1,0 +1,91 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "book",
+    "title": "Handbook of Example Methods",
+    "editor": "Brown, Chris and White, Dana",
+    "isbn": "978-0-00-000000-4",
+    "year": "2022",
+    "date": "2022",
+    "publisher": "Example Press",
+    "address": "Example City",
+    "series": "Example Methods Series",
+    "series_number": "4",
+    "edition": "2",
+    "num_pages": "250"
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "incollection",
+    "title": "Methods for example reviews",
+    "author": "Garcia, Ana",
+    "editor": "Brown, Chris",
+    "series_editor": "Black, Sam",
+    "booktitle": "Handbook of Example Methods",
+    "isbn": "978-0-00-000000-4",
+    "year": "2022",
+    "date": "2022",
+    "publisher": "Example Press",
+    "address": "Example City",
+    "pages": "45-67"
+  },
+  "000003": {
+    "ID": "000003",
+    "ENTRYTYPE": "phdthesis",
+    "title": "A thesis on example methods",
+    "author": "Nguyen, Thi",
+    "year": "2020",
+    "date": "2020-05-01",
+    "school": "Example University",
+    "address": "Example City",
+    "type": "Ph.D. thesis"
+  },
+  "000004": {
+    "ID": "000004",
+    "ENTRYTYPE": "techreport",
+    "title": "An example technical report",
+    "author": "Grey, Alex",
+    "number": "TR-7",
+    "year": "2021",
+    "date": "2021",
+    "institution": "Example Institute",
+    "type": "Technical report"
+  },
+  "000005": {
+    "ID": "000005",
+    "ENTRYTYPE": "inproceedings",
+    "title": "Screening support for example reviews",
+    "author": "Garcia, Ana",
+    "booktitle": "Proceedings of the International Conference on Example Systems",
+    "url": "https://doi.org/10.1234/ices.2023.45",
+    "doi": "10.1234/ices.2023.45",
+    "isbn": "978-0-00-000000-1",
+    "year": "2023",
+    "date": "2023",
+    "conference_name": "International Conference on Example Systems",
+    "pages": "45-52"
+  },
+  "000006": {
+    "ID": "000006",
+    "ENTRYTYPE": "inproceedings",
+    "title": "An older conference paper",
+    "author": "Black, Sam",
+    "booktitle": "Proceedings of the Example Workshop",
+    "doi": "10.1234/ew.2010.3",
+    "year": "2010",
+    "date": "2010",
+    "conference_name": "Example Workshop"
+  },
+  "000007": {
+    "ID": "000007",
+    "ENTRYTYPE": "misc",
+    "title": "Guide to example reviews",
+    "author": "Example Review Group",
+    "booktitle": "Example Guides",
+    "url": "https://example.org/guide",
+    "year": "2024",
+    "date": "2024",
+    "type": "Guideline",
+    "access_date": "2024-06-01"
+  }
+}

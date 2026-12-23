@@ -1,0 +1,108 @@
+[
+  {
+    "@about": "https://doi.org/10.1234/je.2024.100",
+    "itemType": "journalArticle",
+    "isPartOf": {
+      "Journal": {
+        "@about": "urn:issn:1234-5678",
+        "volume": "12",
+        "title": "Journal of Examples",
+        "identifier": [
+          "DOI 10.1234/je.2024.100",
+          "ISSN 1234-5678"
+        ],
+        "number": "3",
+        "alternative": "J. Examples"
+      }
+    },
+    "authors": {
+      "Seq": {
+        "li": [
+          {
+            "Person": {
+              "surname": "Doe",
+              "givenName": "Jane"
+            }
+          },
+          {
+            "Person": {
+              "surname": "Smith",
+              "givenName": "John A."
+            }
+          }
+        ]
+      }
+    },
+    "isReferencedBy": {
+      "Memo": {
+        "@about": "#item_12",
+        "value": "<p>Relevant for the review.</p>"
+      }
+    },
+    "link": {
+      "Attachment": {
+        "@about": "#item_11",
+        "itemType": "attachment",
+        "resource": {
+          "@resource": "files/11/doe2024.pdf"
+        },
+        "title": "Full Text PDF",
+        "type": "application/pdf"
+      }
+    },
+    "relation": {
+      "@resource": "#item_20"
+    },
+    "subject": [
+      "literature review",
+      {
+        "AutomaticTag": {
+          "value": "Evidence synthesis"
+        }
+      }
+    ],
+    "title": "An example study of literature review methods",
+    "abstract": "This abstract describes an example study.",
+    "date": "2024-03-15",
+    "language": "en",
+    "shortTitle": "Example review methods",
+    "libraryCatalog": "DOI.org (Crossref)",
+    "identifier": {
+      "URI": {
+        "value": "https://doi.org/10.1234/je.2024.100"
+      }
+    },
+    "dateSubmitted": "2024-05-01 10:15:00",
+    "description": "PMID: 12345678",
+    "pages": "100-120",
+    "citationKey": "doe2024example"
+  },
+  {
+    "@about": "#item_20",
+    "itemType": "journalArticle",
+    "isPartOf": {
+      "Journal": {
+        "title": "Sample Review",
+        "volume": "5",
+        "identifier": "DOI 10.1234/sr.2023.7"
+      }
+    },
+    "authors": {
+      "Seq": {
+        "li": {
+          "Person": {
+            "surname": "Lee",
+            "givenname": "Min"
+          }
+        }
+      }
+    },
+    "relation": {
+      "@resource": "https://doi.org/10.1234/je.2024.100"
+    },
+    "subject": "screening",
+    "title": "A review of example methods",
+    "date": "2023",
+    "pages": "7"
+  }
+]

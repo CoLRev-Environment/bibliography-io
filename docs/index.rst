@@ -139,6 +139,7 @@ results it came from; see :ref:`structured-bibtex-fields`.
    raw_data/ciw
    raw_data/json
    raw_data/xml
+   raw_data/rdf
    raw_data/markdown
 
 .. toctree::

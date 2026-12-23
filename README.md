@@ -99,6 +99,7 @@ Each format can be loaded and written unless noted otherwise.
 - JSON (`.json`)
 - CSV (`.csv`)
 - XML: EndNote, PubMed, MODS (`.xml`) — load only
+- RDF / Zotero (`.rdf`) — load only
 
 Formats requiring extra dependencies:
 

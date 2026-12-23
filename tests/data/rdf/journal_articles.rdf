@@ -1,0 +1,103 @@
+<rdf:RDF
+ xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+ xmlns:z="http://www.zotero.org/namespaces/export#"
+ xmlns:dcterms="http://purl.org/dc/terms/"
+ xmlns:bib="http://purl.org/net/biblio#"
+ xmlns:foaf="http://xmlns.com/foaf/0.1/"
+ xmlns:link="http://purl.org/rss/1.0/modules/link/"
+ xmlns:dc="http://purl.org/dc/elements/1.1/"
+ xmlns:prism="http://prismstandard.org/namespaces/1.2/basic/">
+    <bib:Article rdf:about="https://doi.org/10.1234/je.2024.100">
+        <z:itemType>journalArticle</z:itemType>
+        <dcterms:isPartOf rdf:resource="urn:issn:1234-5678"/>
+        <bib:authors>
+            <rdf:Seq>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Doe</foaf:surname>
+                        <foaf:givenName>Jane</foaf:givenName>
+                    </foaf:Person>
+                </rdf:li>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Smith</foaf:surname>
+                        <foaf:givenName>John A.</foaf:givenName>
+                    </foaf:Person>
+                </rdf:li>
+            </rdf:Seq>
+        </bib:authors>
+        <dcterms:isReferencedBy rdf:resource="#item_12"/>
+        <link:link rdf:resource="#item_11"/>
+        <dc:relation rdf:resource="#item_20"/>
+        <dc:subject>literature review</dc:subject>
+        <dc:subject>
+           <z:AutomaticTag><rdf:value>Evidence synthesis</rdf:value></z:AutomaticTag>
+        </dc:subject>
+        <dc:title>An example study of literature review methods</dc:title>
+        <dcterms:abstract>This abstract describes an example study.</dcterms:abstract>
+        <dc:date>2024-03-15</dc:date>
+        <z:language>en</z:language>
+        <z:shortTitle>Example review methods</z:shortTitle>
+        <z:libraryCatalog>DOI.org (Crossref)</z:libraryCatalog>
+        <dc:identifier>
+            <dcterms:URI>
+                <rdf:value>https://doi.org/10.1234/je.2024.100</rdf:value>
+            </dcterms:URI>
+        </dc:identifier>
+        <dcterms:dateSubmitted>2024-05-01 10:15:00</dcterms:dateSubmitted>
+        <dc:description>PMID: 12345678</dc:description>
+        <bib:pages>100-120</bib:pages>
+        <z:citationKey>doe2024example</z:citationKey>
+    </bib:Article>
+    <bib:Journal rdf:about="urn:issn:1234-5678">
+        <prism:volume>12</prism:volume>
+        <dc:title>Journal of Examples</dc:title>
+        <dc:identifier>DOI 10.1234/je.2024.100</dc:identifier>
+        <prism:number>3</prism:number>
+        <dcterms:alternative>J. Examples</dcterms:alternative>
+        <dc:identifier>ISSN 1234-5678</dc:identifier>
+    </bib:Journal>
+    <z:Attachment rdf:about="#item_11">
+        <z:itemType>attachment</z:itemType>
+        <rdf:resource rdf:resource="files/11/doe2024.pdf"/>
+        <dc:title>Full Text PDF</dc:title>
+        <link:type>application/pdf</link:type>
+    </z:Attachment>
+    <bib:Memo rdf:about="#item_12">
+        <rdf:value>&lt;p&gt;Relevant for the review.&lt;/p&gt;</rdf:value>
+    </bib:Memo>
+    <bib:Article rdf:about="#item_20">
+        <z:itemType>journalArticle</z:itemType>
+        <dcterms:isPartOf>
+            <bib:Journal>
+                <dc:title>Sample Review</dc:title>
+                <prism:volume>5</prism:volume>
+                <dc:identifier>DOI 10.1234/sr.2023.7</dc:identifier>
+            </bib:Journal>
+        </dcterms:isPartOf>
+        <bib:authors>
+            <rdf:Seq>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Lee</foaf:surname>
+                        <foaf:givenname>Min</foaf:givenname>
+                    </foaf:Person>
+                </rdf:li>
+            </rdf:Seq>
+        </bib:authors>
+        <dc:relation rdf:resource="https://doi.org/10.1234/je.2024.100"/>
+        <dc:subject>screening</dc:subject>
+        <dc:title>A review of example methods</dc:title>
+        <dc:date>2023</dc:date>
+        <bib:pages>7</bib:pages>
+    </bib:Article>
+    <bib:Memo rdf:about="#item_30">
+        <z:itemType>note</z:itemType>
+        <rdf:value>&lt;p&gt;A standalone note.&lt;/p&gt;</rdf:value>
+    </bib:Memo>
+    <z:Collection rdf:about="#collection_1">
+        <dc:title>Included studies</dc:title>
+        <dcterms:hasPart rdf:resource="https://doi.org/10.1234/je.2024.100"/>
+        <dcterms:hasPart rdf:resource="#item_20"/>
+    </z:Collection>
+</rdf:RDF>

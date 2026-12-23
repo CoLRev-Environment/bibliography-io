@@ -20,6 +20,7 @@ UNSUPPORTED_PRIMARY_FORMATS = (
     "xls",
     "xlsx",
     "xml",
+    "rdf",
 )
 
 

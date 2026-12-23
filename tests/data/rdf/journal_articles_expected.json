@@ -1,0 +1,39 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "article",
+    "title": "An example study of literature review methods",
+    "author": "Doe, Jane and Smith, John A.",
+    "journal": "Journal of Examples",
+    "journal_abbreviation": "J. Examples",
+    "volume": "12",
+    "number": "3",
+    "url": "https://doi.org/10.1234/je.2024.100",
+    "doi": "10.1234/je.2024.100",
+    "issn": "1234-5678",
+    "year": "2024",
+    "date": "2024-03-15",
+    "keywords": "literature review; Evidence synthesis",
+    "abstract": "This abstract describes an example study.",
+    "language": "en",
+    "short_title": "Example review methods",
+    "library_catalog": "DOI.org (Crossref)",
+    "access_date": "2024-05-01 10:15:00",
+    "extra": "PMID: 12345678",
+    "pages": "100-120",
+    "citation_key": "doe2024example"
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "article",
+    "title": "A review of example methods",
+    "author": "Lee, Min",
+    "journal": "Sample Review",
+    "volume": "5",
+    "doi": "10.1234/sr.2023.7",
+    "year": "2023",
+    "date": "2023",
+    "keywords": "screening",
+    "pages": "7"
+  }
+}
