@@ -92,6 +92,10 @@ maps the reference type (``%0``) to ``ENTRYTYPE``:
      - ``techreport``
    * - Manuscript, Unpublished Work
      - ``unpublished``
+   * - Computer Program
+     - ``software``
+   * - Dataset
+     - ``dataset``
    * - other or missing types
      - ``misc``
 

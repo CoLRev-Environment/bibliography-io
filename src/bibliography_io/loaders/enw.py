@@ -27,6 +27,8 @@ _ENW_ENTRYTYPE_MAP = {
     "Report": "techreport",
     "Thesis": "phdthesis",
     "Unpublished Work": "unpublished",
+    "Computer Program": "software",
+    "Dataset": "dataset",
 }
 
 # EndNote's documented tags. The reference type (``%0``), secondary title

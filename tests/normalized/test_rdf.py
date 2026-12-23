@@ -93,6 +93,8 @@ def test_rdf_attachments_notes_and_relations_are_reported_once() -> None:
         ("thesis", "phdthesis"),
         ("report", "techreport"),
         ("manuscript", "unpublished"),
+        ("computerProgram", "software"),
+        ("dataset", "dataset"),
         ("webpage", "misc"),
         ("preprint", "misc"),
     ],

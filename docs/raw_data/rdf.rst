@@ -114,6 +114,10 @@ and map the item type to ``ENTRYTYPE``:
      - ``techreport``
    * - ``manuscript``
      - ``unpublished``
+   * - ``computerProgram``
+     - ``software``
+   * - ``dataset``
+     - ``dataset``
    * - other item types
      - ``misc``
 

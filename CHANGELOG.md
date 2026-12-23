@@ -53,6 +53,11 @@ Notable changes to bibliography-io are documented here.
 - ENL and Markdown records receive zero-padded IDs (``000001``, ``000002``,
   ...) instead of ``1``, ``2``, ..., matching RIS, CSV, Excel, and XML. Code
   that looks up these records by ID must use the new IDs.
+- ``load()`` and ``loads()`` map the RIS types ``COMP`` and ``DATA`` and the
+  ENL reference types ``Computer Program`` and ``Dataset`` to ``ENTRYTYPE``
+  ``software`` and ``dataset`` instead of ``misc``. The RIS and ENL writers
+  write these entry types as ``COMP``/``DATA`` and
+  ``Computer Program``/``Dataset`` instead of ``GEN``/``Generic``.
 
 ## 0.6.0 — 2026-12-21
 

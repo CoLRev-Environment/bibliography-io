@@ -43,6 +43,8 @@ RIS_TYPE = {
     "CHAP": "inbook",
     "THES": "phdthesis",
     "RPRT": "techreport",
+    "COMP": "software",
+    "DATA": "dataset",
 }
 _RIS_NO_SOURCE_TYPES = {
     **RIS_TYPE,

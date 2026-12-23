@@ -15,6 +15,8 @@ _ENTRYTYPE_MAP = {
     "phdthesis": "THES",
     "techreport": "RPRT",
     "unpublished": "UNPB",
+    "software": "COMP",
+    "dataset": "DATA",
 }
 
 _RECORD_FIELD_MAP = {

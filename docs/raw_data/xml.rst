@@ -277,11 +277,13 @@ the first record-level ``genre`` that matches a known value, in MARC or
 Zotero spelling, for example ``journal article`` or ``journalArticle``
 (``article``), ``book``, ``book chapter`` or ``bookSection``
 (``incollection``), ``conference publication`` (``inproceedings``),
-``thesis`` (``phdthesis``), and ``report`` (``techreport``). Otherwise the
-host item decides: a conference publication gives ``inproceedings``; a
-periodical or academic journal genre, or ``continuing``/``serial`` issuance,
-gives ``article``; a book genre or monographic issuance gives
-``incollection``. Records without type information become ``misc``.
+``thesis`` (``phdthesis``), ``report`` (``techreport``), ``software`` or
+``computer program`` (``software``), and ``dataset`` (``dataset``).
+Otherwise the host item decides: a conference publication gives
+``inproceedings``; a periodical or academic journal genre, or
+``continuing``/``serial`` issuance, gives ``article``; a book genre or
+monographic issuance gives ``incollection``. Records without type
+information become ``misc``.
 
 .. list-table::
    :header-rows: 1

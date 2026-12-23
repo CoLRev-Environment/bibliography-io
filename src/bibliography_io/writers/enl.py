@@ -18,6 +18,8 @@ _ENTRYTYPE_MAP = {
     "proceedings": "Conference Proceedings",
     "techreport": "Report",
     "unpublished": "Manuscript",
+    "software": "Computer Program",
+    "dataset": "Dataset",
 }
 _FIELD_ORDER = (
     "title",

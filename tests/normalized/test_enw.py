@@ -33,6 +33,8 @@ def test_enw_fixtures_load_normalized(name: str) -> None:
         ("Thesis", "phdthesis"),
         ("Report", "techreport"),
         ("Unpublished Work", "unpublished"),
+        ("Computer Program", "software"),
+        ("Dataset", "dataset"),
         ("Web Page", "misc"),
     ],
 )

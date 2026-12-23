@@ -69,6 +69,17 @@ def test_endnote_xml_unknown_reference_type_is_misc() -> None:
     assert record == {"ID": "000001", "ENTRYTYPE": "misc", "title": "A page"}
 
 
+def test_endnote_xml_computer_program_is_software() -> None:
+    record = _load_one(
+        "<xml><records><record>"
+        '<ref-type name="Computer Program">9</ref-type>'
+        "<titles><title>A tool</title></titles>"
+        "</record></records></xml>"
+    )
+
+    assert record == {"ID": "000001", "ENTRYTYPE": "software", "title": "A tool"}
+
+
 def test_endnote_xml_book_maps_secondary_title_and_isbn() -> None:
     record = _load_one(
         "<xml><records><record>"
@@ -197,6 +208,25 @@ def test_mods_entrytype_is_inferred_from_host_item(
         "title": "Part",
         container: "Host",
     }
+
+
+@pytest.mark.parametrize(
+    ("genre", "entrytype"),
+    [
+        ("software", "software"),
+        ("computer program", "software"),
+        ("computerProgram", "software"),
+        ("dataset", "dataset"),
+        ("data set", "dataset"),
+    ],
+)
+def test_mods_software_and_dataset_genres(genre: str, entrytype: str) -> None:
+    record = _load_one(
+        f"<mods {MODS}><titleInfo><title>Work</title></titleInfo>"
+        f"<genre>{genre}</genre></mods>"
+    )
+
+    assert record == {"ID": "000001", "ENTRYTYPE": entrytype, "title": "Work"}
 
 
 def test_mods_without_type_information_is_misc_and_host_editors_are_kept() -> None:

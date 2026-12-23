@@ -2,10 +2,27 @@
 
 from pathlib import Path
 
-from bibliography_io import load
+import pytest
+
+from bibliography_io import load, loads
 from bibliography_io import load_raw
 
 DATA = Path(__file__).parents[1] / "data" / "enl"
+
+
+@pytest.mark.parametrize(
+    ("reference_type", "entrytype"),
+    [
+        ("Journal Article", "article"),
+        ("Computer Program", "software"),
+        ("Dataset", "dataset"),
+        ("Web Page", "misc"),
+    ],
+)
+def test_enl_reference_types(reference_type: str, entrytype: str) -> None:
+    records = loads(f"%0 {reference_type}\n%T Title\n", format="enl")
+
+    assert records["000001"]["ENTRYTYPE"] == entrytype
 
 
 def test_load_enl_fixture() -> None:

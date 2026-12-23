@@ -31,6 +31,9 @@ _MODS_GENRE_TYPES = {
     "report": "techreport",
     "technicalreport": "techreport",
     "thesis": "phdthesis",
+    "software": "software",
+    "computerprogram": "software",
+    "dataset": "dataset",
 }
 _MODS_SERIAL_GENRES = frozenset(
     {"academicjournal", "journal", "magazine", "newspaper", "periodical"}

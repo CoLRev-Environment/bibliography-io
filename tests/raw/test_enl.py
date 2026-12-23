@@ -86,6 +86,18 @@ def test_enl_writer_warns_and_skips_unknown_fields() -> None:
     assert text == "%0 Journal Article"
 
 
+@pytest.mark.parametrize(
+    ("entrytype", "reference_type"),
+    [("software", "Computer Program"), ("dataset", "Dataset")],
+)
+def test_enl_writer_writes_software_and_dataset_types(
+    entrytype: str, reference_type: str
+) -> None:
+    records = {"example": {"ENTRYTYPE": entrytype, "title": "Example"}}
+
+    assert to_string(records, format="enl") == f"%0 {reference_type}\n%T Example"
+
+
 def test_enl_file_writer(tmp_path: Path) -> None:
     records = [{"ID": "example", "ENTRYTYPE": "article", "title": "An example"}]
     output = tmp_path / "output.enl"

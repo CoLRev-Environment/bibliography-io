@@ -28,6 +28,8 @@ _ENTRYTYPES = {
     "thesis": "phdthesis",
     "report": "techreport",
     "manuscript": "unpublished",
+    "computerProgram": "software",
+    "dataset": "dataset",
 }
 # Nodes an item is part of that are not its container.
 _NON_CONTAINER_NODES = frozenset({"Series", "Part"})

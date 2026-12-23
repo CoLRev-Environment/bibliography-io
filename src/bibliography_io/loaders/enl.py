@@ -34,6 +34,8 @@ _ENL_ENTRYTYPE_MAP = {
     "Conference Proceedings": "proceedings",
     "Report": "techreport",
     "Manuscript": "unpublished",
+    "Computer Program": "software",
+    "Dataset": "dataset",
     "Generic": "misc",
 }
 

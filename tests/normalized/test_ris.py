@@ -17,6 +17,8 @@ def test_default_ris_entrytypes() -> None:
     for ris_type, expected in (
         ("JOUR", "article"),
         ("CONF", "inproceedings"),
+        ("COMP", "software"),
+        ("DATA", "dataset"),
         ("UNLISTED", "misc"),
         (None, "misc"),
     ):

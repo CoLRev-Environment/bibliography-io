@@ -115,6 +115,18 @@ def test_ris_writer_uses_legacy_order_and_field_mappings() -> None:
     )
 
 
+def test_ris_writer_writes_software_and_dataset_types() -> None:
+    records = {
+        "data": {"ID": "data", "ENTRYTYPE": "dataset", "title": "Data"},
+        "tool": {"ID": "tool", "ENTRYTYPE": "software", "title": "Tool"},
+    }
+
+    assert write_ris(records) == (
+        "TY  - DATA\nTI  - Data\nID  - data\nER  -\n\n"
+        "TY  - COMP\nTI  - Tool\nID  - tool\nER  -"
+    )
+
+
 def test_ris_writer_warns_for_each_skipped_field_in_each_record() -> None:
     records = {
         "first": {"ID": "first", "ENTRYTYPE": "misc", "publisher": "One"},
