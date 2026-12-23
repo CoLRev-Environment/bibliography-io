@@ -16,6 +16,7 @@ UNSUPPORTED_PRIMARY_FORMATS = (
     "txt",
     "md",
     "csv",
+    "tsv",
     "json",
     "xls",
     "xlsx",

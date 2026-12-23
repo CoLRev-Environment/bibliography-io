@@ -181,7 +181,7 @@ def _normalize_without_source(
             records, mapping_fields=mapping_fields, list_fields=list_fields
         )
 
-    elif format_name in {"csv", "xls", "xlsx"}:
+    elif format_name in {"csv", "tsv", "xls", "xlsx"}:
         from .loaders.tabular import normalize_without_source as format_normalizer
 
         records = format_normalizer(records)

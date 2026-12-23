@@ -1,4 +1,4 @@
-"""CSV and Excel bibliography loaders."""
+"""CSV, TSV, and Excel bibliography loaders."""
 
 from __future__ import annotations
 
@@ -127,6 +127,12 @@ def load_csv(
     from .. import _normalize_without_source
 
     return _normalize_without_source(rows, format_name="csv")
+
+
+def load_tsv(text: str) -> list[dict[str, Any]]:
+    """Load tab-separated rows, reading quoted cells as for CSV."""
+    rows = list(csv.DictReader(StringIO(text), dialect="excel-tab"))
+    return _records_from_un_normalized_list(rows)
 
 
 def load_excel(source: Path, format: str) -> list[dict[str, Any]]:

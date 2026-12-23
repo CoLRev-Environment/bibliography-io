@@ -63,6 +63,10 @@ def load_string(
             from .tabular import load_csv
 
             result = load_csv(string, normalize=False)
+        elif format == "tsv":
+            from .tabular import load_tsv
+
+            result = load_tsv(string)
         elif format == "json":
             from .json import load_json
 

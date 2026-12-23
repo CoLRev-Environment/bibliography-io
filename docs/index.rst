@@ -133,6 +133,7 @@ results it came from; see :ref:`structured-bibtex-fields`.
    raw_data/bibtex
    raw_data/ris
    raw_data/csv
+   raw_data/tsv
    raw_data/excel
    raw_data/endnote
    raw_data/nbib

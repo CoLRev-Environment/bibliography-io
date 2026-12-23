@@ -1,0 +1,32 @@
+{
+  "000001": {
+    "pmid": "11223344",
+    "title": "Paper title",
+    "Citation": "Nature. 2021 Dec 21;1(2):10-11. doi: 10.1111/nature1111.",
+    "First Author": "Smith A",
+    "journal_book": "Nature",
+    "Create Date": "2021/12/21",
+    "PMCID": "PMC1122334",
+    "doi": "10.1111/nature1111",
+    "journal": "MISQ",
+    "author": "Smith A, Walter B",
+    "year": "2021",
+    "ID": "000001",
+    "ENTRYTYPE": "article"
+  },
+  "000002": {
+    "pmid": "11223345",
+    "title": "Paper title",
+    "Citation": "Nature. 2021 Dec 21;1(2):10-11. doi: 10.1111/nature1111.",
+    "First Author": "Smith A",
+    "journal_book": "Nature",
+    "Create Date": "2021/12/21",
+    "PMCID": "PMC1122334",
+    "doi": "10.1111/nature1111",
+    "booktitle": "ICIS",
+    "author": "Smith A, Walter B",
+    "year": "2021",
+    "ID": "000002",
+    "ENTRYTYPE": "inproceedings"
+  }
+}

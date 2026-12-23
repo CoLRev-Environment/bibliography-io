@@ -98,6 +98,7 @@ Each format can be loaded and written unless noted otherwise.
 - CIW / Web of Science (`.ciw`) — load only
 - JSON (`.json`)
 - CSV (`.csv`)
+- TSV (`.tsv`) — load only
 - XML: EndNote, PubMed, MODS (`.xml`) — load only
 - RDF / Zotero (`.rdf`) — load only
 

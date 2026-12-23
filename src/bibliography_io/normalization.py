@@ -16,6 +16,7 @@ READ_FORMATS = {
     "bib",
     "ris",
     "csv",
+    "tsv",
     "xls",
     "xlsx",
     "enl",
@@ -30,7 +31,7 @@ READ_FORMATS = {
 }
 ALIASES = {"bibtex": "bib", "markdown": "md", "excel": "xlsx", "endnote": "enl"}
 
-_TABLE_FORMATS = {"csv", "xlsx", "xls"}
+_TABLE_FORMATS = {"csv", "tsv", "xlsx", "xls"}
 
 STANDARD_FIELDS = {
     "ID",

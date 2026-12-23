@@ -34,6 +34,9 @@ Notable changes to bibliography-io are documented here.
   to bibliography fields with sequential IDs; Zotero's Extra field maps to
   ``extra``. Attachments, notes, and related items are dropped and listed in
   a ``UserWarning``.
+- Add loading of tab-separated values (``format="tsv"``, ``.tsv`` suffix).
+  Rows are read like CSV with tab separators, including quoted cells, and
+  ``load()`` and ``loads()`` apply the CSV field aliases and normalization.
 
 ### Changed
 
