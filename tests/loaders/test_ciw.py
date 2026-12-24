@@ -1,25 +1,12 @@
 """Tests for loading Web of Science field-tagged (CIW) exports."""
 
-import json
 from pathlib import Path
 
 import pytest
 
-from bibliography_io import ParseError, load, load_raw, loads, loads_raw
+from bibliography_io import ParseError, load_raw, loads, loads_raw
 
-DATA = Path(__file__).parents[1] / "data" / "ciw"
-FIXTURES = ("journal_article", "proceedings_paper", "book_chapter")
-
-
-@pytest.mark.parametrize("name", FIXTURES)
-def test_ciw_fixtures_load_raw(name: str) -> None:
-    source = DATA / f"{name}.ciw"
-    expected = json.loads(
-        (DATA / f"{name}_raw_expected.json").read_text(encoding="utf-8")
-    )
-
-    assert load_raw(source) == expected
-    assert loads_raw(source.read_text(encoding="utf-8"), format="ciw") == expected
+DATA = Path(__file__).parents[1] / "data" / "loaders" / "ciw"
 
 
 def test_ciw_raw_records_keep_tags_without_file_tags_or_entrytype() -> None:
@@ -83,15 +70,6 @@ def test_ciw_empty_input_returns_no_records() -> None:
 def test_ciw_text_without_tags_raises_parse_error() -> None:
     with pytest.raises(ParseError, match="No CIW records found"):
         loads_raw("not a Web of Science file\n", format="ciw")
-
-
-@pytest.mark.parametrize("name", FIXTURES)
-def test_ciw_fixtures_load_normalized(name: str) -> None:
-    source = DATA / f"{name}.ciw"
-    expected = json.loads((DATA / f"{name}_expected.json").read_text(encoding="utf-8"))
-
-    assert load(source) == expected
-    assert loads(source.read_text(encoding="utf-8"), format="ciw") == expected
 
 
 @pytest.mark.parametrize(

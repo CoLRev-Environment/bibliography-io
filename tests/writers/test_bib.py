@@ -8,32 +8,6 @@ import pytest
 from bibliography_io import load_raw, loads_raw, to_string, write
 from bibliography_io.exceptions import RecordValidationError, SerializationError
 
-DATA = Path(__file__).parents[1] / "data" / "bib"
-
-
-def test_writer_matches_expected_bibtex(tmp_path: Path) -> None:
-    records = {
-        "example2024": {
-            "ID": "example2024",
-            "ENTRYTYPE": "article",
-            "title": "An Example",
-            "author": "Example, Alex",
-            "journal": "Example Journal",
-            "year": "2024",
-            "doi": "10.1234/example",
-            "abstract": (
-                "A first line\n   followed by an indented line\n      and a deeper one."
-            ),
-        }
-    }
-    expected = (DATA / "write_expected.bib").read_text(encoding="utf-8")
-    output = tmp_path / "written.bib"
-
-    write(records, path=output)
-
-    assert output.read_text(encoding="utf-8") == expected
-    assert to_string(records, format="bib") == expected
-
 
 def test_bibtex_writer_aligns_fields_per_entry() -> None:
     records = {

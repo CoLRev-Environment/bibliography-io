@@ -1,25 +1,12 @@
 """Tests for loading EndNote import (ENW) files."""
 
-import json
 from pathlib import Path
 
 import pytest
 
-from bibliography_io import ParseError, load, load_raw, loads, loads_raw
+from bibliography_io import ParseError, load_raw, loads, loads_raw
 
-DATA = Path(__file__).parents[1] / "data" / "enw"
-FIXTURES = ("google_scholar", "acm", "endnote_export")
-
-
-@pytest.mark.parametrize("name", FIXTURES)
-def test_enw_fixtures_load_raw(name: str) -> None:
-    source = DATA / f"{name}.enw"
-    expected = json.loads(
-        (DATA / f"{name}_raw_expected.json").read_text(encoding="utf-8")
-    )
-
-    assert load_raw(source) == expected
-    assert loads_raw(source.read_text(encoding="utf-8"), format="enw") == expected
+DATA = Path(__file__).parents[1] / "data" / "loaders" / "enw"
 
 
 def test_enw_raw_records_keep_tags_without_entrytype() -> None:
@@ -107,15 +94,6 @@ def test_enw_empty_input_returns_no_records() -> None:
 def test_enw_text_without_tags_raises_parse_error() -> None:
     with pytest.raises(ParseError, match="No ENW records found"):
         loads_raw("not an EndNote file\n", format="enw")
-
-
-@pytest.mark.parametrize("name", FIXTURES)
-def test_enw_fixtures_load_normalized(name: str) -> None:
-    source = DATA / f"{name}.enw"
-    expected = json.loads((DATA / f"{name}_expected.json").read_text(encoding="utf-8"))
-
-    assert load(source) == expected
-    assert loads(source.read_text(encoding="utf-8"), format="enw") == expected
 
 
 @pytest.mark.parametrize(

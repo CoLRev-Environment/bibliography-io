@@ -1,28 +1,17 @@
 """Tests for loading RIS."""
 
-import json
 import re
 import warnings
 from pathlib import Path
 
 import pytest
 
-from bibliography_io import load, load_raw, loads, loads_raw
+from bibliography_io import load_raw, loads, loads_raw
 
-DATA = Path(__file__).parents[1] / "data" / "ris"
 _EQUIVALENT_TAGS = pytest.mark.parametrize(
     ("preferred", "alternative", "field"),
     [("TI", "T1", "title"), ("AB", "N2", "abstract")],
 )
-
-
-def test_load_raw_ris_fixtures() -> None:
-    raw_expected = json.loads(
-        (DATA / "load_raw_expected.json").read_text(encoding="utf-8")
-    )
-    raw_records = load_raw(DATA / "load.ris")
-
-    assert raw_records == raw_expected
 
 
 def test_ris_new_type_tag_closes_unterminated_record() -> None:
@@ -58,21 +47,6 @@ def test_ris_type_tag_is_preserved_in_raw_mode(tmp_path: Path) -> None:
 
     assert raw == [{"TY": "CONF", "ID": "conf-one", "TI": "Conference paper"}]
     assert "ENTRYTYPE" not in raw[0]
-
-
-def test_ris_equivalent_tags_are_preserved_in_raw_mode() -> None:
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        raw = load_raw(DATA / "equivalent_tags.ris")
-
-    assert raw[1] == {"TY": "JOUR", "T1": "Title from T1", "N2": "Abstract from N2"}
-    assert raw[5] == {
-        "TY": "JOUR",
-        "T1": "Conflicting title from T1",
-        "TI": "Conflicting title from TI",
-        "N2": "Conflicting abstract from N2",
-        "AB": "Conflicting abstract from AB",
-    }
 
 
 def test_load_ris_type_tag_raw_mode() -> None:
@@ -264,43 +238,6 @@ def test_default_ris_conflicting_dates_warn_and_keep_preferred_tag() -> None:
     ]
 
 
-def test_load_ris_equivalent_tags_fixture() -> None:
-    with pytest.warns(UserWarning) as caught:
-        records = load(DATA / "equivalent_tags.ris")
-
-    assert {
-        record_id: (record.get("title"), record.get("abstract"))
-        for record_id, record in records.items()
-    } == {
-        "000001": ("Title from TI", "Abstract from AB"),
-        "000002": ("Title from T1", "Abstract from N2"),
-        "000003": (
-            "Title from T1 when TI is empty",
-            "Abstract from N2 when AB is empty",
-        ),
-        "000004": (
-            "Title from TI when T1 is empty",
-            "Abstract from AB when N2 is empty",
-        ),
-        "000005": ("Identical title", "Identical abstract"),
-        "000006": ("Conflicting title from TI", "Conflicting abstract from AB"),
-    }
-    assert [str(warning.message) for warning in caught] == [
-        "RIS record '000006' has different TI and T1 values; using TI",
-        "RIS record '000006' has different AB and N2 values; using AB",
-    ]
-    for record in records.values():
-        assert not {"TI", "T1", "AB", "N2"} & set(record)
-
-
-def test_load_ris_fixtures() -> None:
-    source = DATA / "load.ris"
-    expected = json.loads((DATA / "load_expected.json").read_text(encoding="utf-8"))
-
-    assert load(source) == expected
-    assert loads(source.read_text(encoding="utf-8"), format="ris") == expected
-
-
 def test_ris_type_tag_normalizes_to_bibtex_entry_type() -> None:
     text = "TY  - CONF\nID  - conf-one\nTI  - Conference paper\nER  -"
 
@@ -318,19 +255,6 @@ def test_ris_type_tag_normalizes_to_bibtex_entry_type() -> None:
             "title": "Conference paper",
         }
     }
-
-
-def test_numbered_ris_fixture_is_normalized() -> None:
-    records = load(DATA / "nestedknowledge_numbered_records.ris")
-
-    assert len(records) == 3
-    assert "Activation of peroxisome-proliferator-receptor alpha" in str(
-        records["000001"]["title"]
-    )
-    assert records["000003"]["author"].startswith("M., Aban")
-    assert records["000001"]["year"] == "2011"
-    assert records["000001"]["doi"] == "10.1258/ebm.2010.011f01"
-    assert records["000003"]["abstract"].startswith("PURPOSE:")
 
 
 def test_loads_ris_text_returns_normalized_records() -> None:

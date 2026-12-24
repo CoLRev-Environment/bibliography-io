@@ -1,22 +1,9 @@
 """Tests for loading ENL."""
 
-import json
-from pathlib import Path
-
 import pytest
 
-from bibliography_io import load, load_raw, loads, loads_raw
+from bibliography_io import loads, loads_raw
 from bibliography_io.exceptions import ParseError
-
-DATA = Path(__file__).parents[1] / "data" / "enl"
-
-
-def test_enl_load_raw_preserves_source_tags_and_repeated_values() -> None:
-    source = DATA / "load.enl"
-    expected = json.loads((DATA / "load_raw_expected.json").read_text(encoding="utf-8"))
-
-    assert load_raw(source) == expected
-    assert loads_raw(source.read_text(encoding="utf-8"), format="enl") == expected
 
 
 def test_enl_raw_records_keep_tags_without_entrytype() -> None:
@@ -147,11 +134,3 @@ def test_enl_records_without_blank_line_get_their_own_ids() -> None:
         "000001": {"ID": "000001", "ENTRYTYPE": "article", "title": "First"},
         "000002": {"ID": "000002", "ENTRYTYPE": "book", "title": "Second"},
     }
-
-
-def test_load_enl_fixture() -> None:
-    source = DATA / "load.enl"
-    expected = json.loads((DATA / "load_expected.json").read_text(encoding="utf-8"))
-
-    assert load(source) == expected
-    assert loads(source.read_text(encoding="utf-8"), format="enl") == expected

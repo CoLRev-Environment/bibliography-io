@@ -1,0 +1,45 @@
+{
+  "000001": {
+    "ID": "000001",
+    "ENTRYTYPE": "article",
+    "year": "2011",
+    "date": "2011-01-01",
+    "title": "Activation of peroxisome-proliferator-receptor alpha and gamma mediates remote ischemic preconditioning against myocardial infarction",
+    "journal": "Exp Biol Med (Maywood)",
+    "doi": "10.1258/ebm.2010.011f01",
+    "volume": "236",
+    "number": "1",
+    "url": "https://www.ncbi.nlm.nih.gov/pubmed/21294377",
+    "issn": "1535-3699",
+    "pages": "viii"
+  },
+  "000002": {
+    "ID": "000002",
+    "ENTRYTYPE": "article",
+    "year": "2003",
+    "date": "2003-01-01",
+    "title": "Myocardial Protection from Surgical Ischemic-Reperfusion Injury. Proceedings and abstracts of the 3rd International Symposium. Asheville North Carolina USA. June 2-6 2002",
+    "journal": "Ann Thorac Surg",
+    "volume": "75",
+    "number": "2",
+    "url": "https://www.ncbi.nlm.nih.gov/pubmed/12635642",
+    "issn": "0003-4975",
+    "pages": "S641-752"
+  },
+  "000003": {
+    "ID": "000003",
+    "ENTRYTYPE": "article",
+    "year": "2005",
+    "date": "2005-01-01",
+    "title": "Ischemic preconditioning reduces caspase-related intestinal apoptosis",
+    "author": "M., Aban N.Cinel L.Tamer L.Aktas A.Aban",
+    "journal": "Surg Today",
+    "doi": "10.1007/s00595-004-2918-y",
+    "volume": "35",
+    "number": "3",
+    "url": "https://www.ncbi.nlm.nih.gov/pubmed/15772794",
+    "issn": "0941-1291",
+    "abstract": "PURPOSE: To investigate the preventive effect of ischemic preconditioning (IPC) on ischemia/reperfusion (I/R)-induced apoptosis and injury in the rat intestine. METHODS: We divided 30 male Wistar rats weighing 300-350 g randomly into three groups. The control group rats (n = 10) were subjected to laparotomy only; the I/R group (n = 10) rats were subjected to occlusion of the superior mesenteric artery for 45 min followed by reperfusion for 60 min; and the IPC group (n = 10) rats were subjected to IPC achieved with two cycles of 5 min ischemia and 5 min reperfusion immediately before the I/R as in the I/R group.",
+    "pages": "228-34"
+  }
+}

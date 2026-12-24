@@ -1,39 +1,14 @@
 """Tests for loading Excel."""
 
-import json
 from pathlib import Path
 
 import pytest
 
 import bibliography_io as bibio
-from bibliography_io import load, load_raw
+from bibliography_io import load
 
-DATA = Path(__file__).parents[1] / "data" / "xlsx"
+DATA = Path(__file__).parents[1] / "data" / "loaders" / "xlsx"
 ORIGINAL_DUPLICATE_FIXTURE = DATA / "duplicate_ids.xlsx"
-
-
-def test_xlsx_fixture_load_raw() -> None:
-    pytest.importorskip("pandas")
-    expected = json.loads((DATA / "load_raw_expected.json").read_text(encoding="utf-8"))
-
-    assert load_raw(DATA / "load.xlsx") == expected
-
-
-def test_xlsx_load_raw_preserves_duplicate_ids() -> None:
-    pytest.importorskip("pandas")
-    records = load_raw(ORIGINAL_DUPLICATE_FIXTURE)
-
-    assert len(records) == 3
-    assert [record["ID"] for record in records] == ["Id_0001"] * 3
-    assert records[0]["Title"] == "Paper title"
-    assert records[0]["type"] == "article"
-
-
-def test_load_xlsx_fixture() -> None:
-    pytest.importorskip("pandas")
-    expected = json.loads((DATA / "load_expected.json").read_text(encoding="utf-8"))
-
-    assert load(DATA / "load.xlsx") == expected
 
 
 def test_load_xlsx_rejects_duplicate_ids() -> None:

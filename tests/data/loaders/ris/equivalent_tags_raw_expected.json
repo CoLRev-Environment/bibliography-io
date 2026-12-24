@@ -1,0 +1,40 @@
+[
+  {
+    "TY": "JOUR",
+    "TI": "Title from TI",
+    "AB": "Abstract from AB"
+  },
+  {
+    "TY": "JOUR",
+    "T1": "Title from T1",
+    "N2": "Abstract from N2"
+  },
+  {
+    "TY": "JOUR",
+    "TI": "",
+    "T1": "Title from T1 when TI is empty",
+    "AB": "",
+    "N2": "Abstract from N2 when AB is empty"
+  },
+  {
+    "TY": "JOUR",
+    "TI": "Title from TI when T1 is empty",
+    "T1": "",
+    "AB": "Abstract from AB when N2 is empty",
+    "N2": ""
+  },
+  {
+    "TY": "JOUR",
+    "TI": "Identical title",
+    "T1": "Identical title",
+    "AB": "Identical abstract",
+    "N2": "Identical abstract"
+  },
+  {
+    "TY": "JOUR",
+    "T1": "Conflicting title from T1",
+    "TI": "Conflicting title from TI",
+    "N2": "Conflicting abstract from N2",
+    "AB": "Conflicting abstract from AB"
+  }
+]

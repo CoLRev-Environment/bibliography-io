@@ -1,16 +1,14 @@
 """Tests for loading EndNote XML, PubMed XML, and MODS."""
 
-import json
 import warnings
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from bibliography_io import ParseError, load, load_raw, loads, loads_raw
+from bibliography_io import ParseError, load_raw, loads, loads_raw
 
-DATA = Path(__file__).parents[1] / "data" / "xml"
-FLAVORS = ("endnote", "pubmed", "mods")
+DATA = Path(__file__).parents[1] / "data" / "loaders" / "xml"
 MODS = 'xmlns="http://www.loc.gov/mods/v3"'
 
 
@@ -21,17 +19,6 @@ def _load_one(text: str) -> dict[str, Any]:
         records = loads(text, format="xml")
     assert list(records) == ["000001"]
     return records["000001"]
-
-
-@pytest.mark.parametrize("flavor", FLAVORS)
-def test_xml_fixtures_load_raw(flavor: str) -> None:
-    source = DATA / f"{flavor}.xml"
-    expected = json.loads(
-        (DATA / f"{flavor}_raw_expected.json").read_text(encoding="utf-8")
-    )
-
-    assert load_raw(source) == expected
-    assert loads_raw(source.read_text(encoding="utf-8"), format="xml") == expected
 
 
 def test_endnote_xml_style_runs_are_flattened_and_attributes_kept() -> None:
@@ -149,41 +136,6 @@ def test_nested_inline_markup_inside_scripts_is_flattened() -> None:
     assert records[0]["MedlineCitation"]["Article"]["ArticleTitle"] == (
         "Mice<sup>-/-</sup>"
     )
-
-
-@pytest.mark.parametrize("flavor", FLAVORS)
-def test_xml_fixtures_load_normalized(flavor: str) -> None:
-    source = DATA / f"{flavor}.xml"
-    expected = json.loads(
-        (DATA / f"{flavor}_expected.json").read_text(encoding="utf-8")
-    )
-
-    with pytest.warns(UserWarning, match="Dropped XML data"):
-        assert load(source) == expected
-    with pytest.warns(UserWarning, match="Dropped XML data"):
-        assert loads(source.read_text(encoding="utf-8"), format="xml") == expected
-
-
-def test_xml_dropped_data_is_reported_once_per_load() -> None:
-    with pytest.warns(UserWarning) as captured:
-        load(DATA / "endnote.xml")
-
-    assert [str(warning.message) for warning in captured] == [
-        "Dropped XML data without a normalized field mapping: database, "
-        "source-app, rec-number, foreign-keys, section. Use load_raw() to "
-        "access it."
-    ]
-
-
-def test_xml_dropped_data_reports_partially_used_elements() -> None:
-    with pytest.warns(UserWarning) as captured:
-        load(DATA / "pubmed.xml")
-
-    message = str(captured[0].message)
-    assert "MedlineCitation/Article/AuthorList/Author/AffiliationInfo" in message
-    assert "MedlineCitation/MeshHeadingList" in message
-    assert "PubmedData/ArticleIdList/ArticleId" in message
-    assert "MedlineCitation/Article/ArticleTitle" not in message
 
 
 def test_endnote_xml_unknown_reference_type_is_misc() -> None:

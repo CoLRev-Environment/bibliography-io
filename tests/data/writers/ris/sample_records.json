@@ -1,0 +1,11 @@
+[
+  {
+    "ID": "example2024",
+    "ENTRYTYPE": "article",
+    "author": "Example, Alex",
+    "journal": "Example Journal",
+    "title": "An Example",
+    "year": "2024",
+    "doi": "10.1234/example"
+  }
+]

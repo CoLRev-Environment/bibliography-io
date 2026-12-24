@@ -22,6 +22,61 @@ install all extras:
 Markdown reference-list parsing is tested with mocked GROBID responses, so no
 GROBID service is needed.
 
+Test layout
+-----------
+
+Tests use only the public API: the names in ``bibliography_io.__all__``, the
+exceptions in ``bibliography_io.exceptions``, and plugins registered as entry
+points (``search_source`` in the ``colrev`` group and the
+``bibliography_io.backends`` group). The tests are grouped by what they test:
+
+- ``tests/loaders/``: one module per format for ``load_raw()``,
+  ``loads_raw()``, ``load()``, and ``loads()``, and ``test_contract.py`` for the
+  record contract shared by all formats.
+- ``tests/writers/``: one module per writable format, and ``test_options.py``
+  for options and contracts shared by all formats.
+- ``tests/primary/``: the primary BibTeX API, including ``update()``.
+- ``tests/api/``: the rest of the public API, such as format inference, optional
+  extras, source plugins, ``fix_bib_file()``, and ``resolve_crossref()``.
+
+Fixtures
+--------
+
+``tests/loaders/test_fixtures.py`` and ``tests/writers/test_fixtures.py`` find
+fixtures by file name, so adding a fixture adds its tests. Fixtures are stored in
+one folder per format, named after the format. A file that does not belong to a
+case fails the tests.
+
+A loader case in ``tests/data/loaders/<format>/`` consists of these files:
+
+``<case>.<format>``
+   The input.
+``<case>_raw_expected.json``
+   The records returned by ``load_raw()`` and ``loads_raw()``, which must not
+   warn. Required.
+``<case>_expected.json``
+   The records returned by ``load()`` and ``loads()``. Omit it for an input that
+   ``load()`` rejects, such as a file with duplicate IDs. The tests then expect
+   a ``RecordValidationError``.
+``<case>_warnings.json``
+   The exact warning messages of ``load()`` and ``loads()``, if they warn.
+``<case>_grobid_tei.xml``
+   GROBID's response for the references in a Markdown input. Required for
+   Markdown inputs.
+
+A writer case in ``tests/data/writers/<format>/`` consists of these files:
+
+``<case>_records.json``
+   The records to write.
+``<case>_expected.<format>``
+   The exact output of ``write()`` and ``to_string()``. Excel output is compared
+   by cell values and column widths.
+``<case>_warnings.json``
+   The exact warning messages of writing, if it warns.
+
+When you create an expected file from the current output, check its content
+yourself. The tests only detect changes, not whether an expectation is correct.
+
 Lint and formatting checks run through pre-commit:
 
 .. code-block:: console

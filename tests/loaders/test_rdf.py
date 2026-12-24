@@ -1,16 +1,14 @@
 """Tests for loading Zotero RDF."""
 
-import json
 import warnings
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from bibliography_io import ParseError, load, load_raw, loads, loads_raw
+from bibliography_io import ParseError, load_raw, loads, loads_raw
 
-DATA = Path(__file__).parents[1] / "data" / "rdf"
-FIXTURES = ("journal_articles", "books_and_papers")
+DATA = Path(__file__).parents[1] / "data" / "loaders" / "rdf"
 HEADER = (
     '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" '
     'xmlns:z="http://www.zotero.org/namespaces/export#" '
@@ -48,17 +46,6 @@ def _load_one(text: str) -> dict[str, Any]:
         records = loads(text, format="rdf")
     assert list(records) == ["000001"]
     return records["000001"]
-
-
-@pytest.mark.parametrize("name", FIXTURES)
-def test_rdf_fixtures_load_raw(name: str) -> None:
-    source = DATA / f"{name}.rdf"
-    expected = json.loads(
-        (DATA / f"{name}_raw_expected.json").read_text(encoding="utf-8")
-    )
-
-    assert load_raw(source) == expected
-    assert loads_raw(source.read_text(encoding="utf-8"), format="rdf") == expected
 
 
 def test_rdf_attachments_notes_and_collections_are_not_records() -> None:
@@ -148,40 +135,6 @@ def test_rdf_other_root_elements_raise_parse_error() -> None:
 def test_rdf_malformed_input_raises_parse_error() -> None:
     with pytest.raises(ParseError, match="Could not parse RDF input"):
         loads_raw("<rdf:RDF", format="rdf")
-
-
-def test_rdf_journal_articles_load_normalized() -> None:
-    source = DATA / "journal_articles.rdf"
-    expected = json.loads(
-        (DATA / "journal_articles_expected.json").read_text(encoding="utf-8")
-    )
-
-    with pytest.warns(UserWarning, match="Dropped Zotero RDF data"):
-        assert load(source) == expected
-    with pytest.warns(UserWarning, match="Dropped Zotero RDF data"):
-        assert loads(source.read_text(encoding="utf-8"), format="rdf") == expected
-
-
-def test_rdf_books_and_papers_load_normalized_without_dropped_data() -> None:
-    source = DATA / "books_and_papers.rdf"
-    expected = json.loads(
-        (DATA / "books_and_papers_expected.json").read_text(encoding="utf-8")
-    )
-
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        assert load(source) == expected
-        assert loads(source.read_text(encoding="utf-8"), format="rdf") == expected
-
-
-def test_rdf_attachments_notes_and_relations_are_reported_once() -> None:
-    with pytest.warns(UserWarning) as captured:
-        load(DATA / "journal_articles.rdf")
-
-    assert [str(warning.message) for warning in captured] == [
-        "Dropped Zotero RDF data without a normalized field mapping: "
-        "isReferencedBy, link, relation. Use load_raw() to access it."
-    ]
 
 
 @pytest.mark.parametrize(

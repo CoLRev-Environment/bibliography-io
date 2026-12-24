@@ -1,25 +1,8 @@
 """Tests for loading NBIB."""
 
-import json
-from pathlib import Path
-
 import pytest
 
-from bibliography_io import load, load_raw, loads, loads_raw
-
-DATA = Path(__file__).parents[1] / "data" / "nbib"
-FIXTURES = ("load", "pubmed")
-
-
-@pytest.mark.parametrize("name", FIXTURES)
-def test_nbib_fixtures_load_raw(name: str) -> None:
-    source = DATA / f"{name}.nbib"
-    expected = json.loads(
-        (DATA / f"{name}_raw_expected.json").read_text(encoding="utf-8")
-    )
-
-    assert load_raw(source) == expected
-    assert loads_raw(source.read_text(encoding="utf-8"), format="nbib") == expected
+from bibliography_io import loads, loads_raw
 
 
 def test_nbib_raw_records_keep_tags_without_entrytype() -> None:
@@ -65,15 +48,6 @@ def test_nbib_continuation_lines_are_joined_to_the_previous_value() -> None:
     )
 
     assert records[0]["AB"] == "A wrapped abstract continues on this line"
-
-
-@pytest.mark.parametrize("name", FIXTURES)
-def test_nbib_fixtures_load_normalized(name: str) -> None:
-    source = DATA / f"{name}.nbib"
-    expected = json.loads((DATA / f"{name}_expected.json").read_text(encoding="utf-8"))
-
-    assert load(source) == expected
-    assert loads(source.read_text(encoding="utf-8"), format="nbib") == expected
 
 
 def test_nbib_records_are_articles() -> None:

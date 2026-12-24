@@ -4,31 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from bibliography_io import load_raw, write
-
-DATA = Path(__file__).parents[1] / "data" / "xlsx"
-
-
-def test_xlsx_writer_matches_expected_fixture(tmp_path: Path) -> None:
-    openpyxl = pytest.importorskip("openpyxl")
-    pytest.importorskip("pandas")
-    records = load_raw(DATA / "write_expected.bib")
-    output = tmp_path / "written.xlsx"
-
-    write(records, path=output)
-
-    actual = openpyxl.load_workbook(output)["Sheet1"]
-    expected = openpyxl.load_workbook(DATA / "write_expected.xlsx")["Sheet1"]
-    assert list(actual.iter_rows(values_only=True)) == list(
-        expected.iter_rows(values_only=True)
-    )
-    assert {
-        column: dimension.width
-        for column, dimension in actual.column_dimensions.items()
-    } == {
-        column: dimension.width
-        for column, dimension in expected.column_dimensions.items()
-    }
+from bibliography_io import write
 
 
 def test_xlsx_writer_uses_legacy_layout_and_content_widths(tmp_path: Path) -> None:

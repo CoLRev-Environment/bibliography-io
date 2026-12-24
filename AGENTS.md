@@ -47,3 +47,17 @@
   reproduce the input, within a format or across formats.
 - Write round-trip tests only for primary data. Test loaders against expected
   records and writers against expected output.
+
+## Tests
+
+- Test only through the public API: names in `bibliography_io.__all__`,
+  exceptions in `bibliography_io.exceptions`, and registered entry points. Do
+  not import internal modules or patch internals. Simulate a missing optional
+  extra with `monkeypatch.setitem(sys.modules, name, None)`, and register test
+  plugins with the `register_entry_point` fixture.
+- Put each test in `tests/loaders/`, `tests/writers/`, `tests/primary/`, or
+  `tests/api/`, by what it tests.
+- Add loader and writer fixtures to `tests/data/loaders/<format>/` and
+  `tests/data/writers/<format>/`, named as described in
+  `docs/development.rst`. The fixture tests find them by file name and fail on
+  files that do not belong to a case.

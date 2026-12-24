@@ -1,21 +1,8 @@
 """Tests for writing RIS."""
 
-from pathlib import Path
-
 import pytest
 
-from bibliography_io import load_raw, loads_raw, to_string, write
-
-DATA = Path(__file__).parents[1] / "data" / "ris"
-
-
-def test_ris_write_file_matches_expected_fixture(tmp_path: Path) -> None:
-    records = load_raw(DATA / "write_expected.bib")
-    output = tmp_path / "written.ris"
-    write(records, path=output)
-    assert loads_raw(output.read_text(encoding="utf-8"), format="ris") == load_raw(
-        DATA / "write_expected.ris"
-    )
+from bibliography_io import to_string
 
 
 def test_ris_writer_uses_legacy_order_and_field_mappings() -> None:

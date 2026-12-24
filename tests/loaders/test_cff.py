@@ -1,18 +1,13 @@
 """Tests for loading Citation File Format (CFF) files."""
 
-import json
 import warnings
-from pathlib import Path
 from typing import Any
 
 import pytest
 
-from bibliography_io import ParseError, load, load_raw, loads, loads_raw
+from bibliography_io import ParseError, loads, loads_raw
 
 pytest.importorskip("yaml")
-
-DATA = Path(__file__).parents[1] / "data" / "cff"
-FIXTURES = ("software", "preferred_citation")
 
 
 def _load_one(body: str) -> dict[str, Any]:
@@ -24,17 +19,6 @@ def _load_one(body: str) -> dict[str, Any]:
         )
     assert list(records) == ["000001"]
     return records["000001"]
-
-
-@pytest.mark.parametrize("name", FIXTURES)
-def test_cff_fixtures_load_raw(name: str) -> None:
-    source = DATA / f"{name}.cff"
-    expected = json.loads(
-        (DATA / f"{name}_raw_expected.json").read_text(encoding="utf-8")
-    )
-
-    assert load_raw(source) == expected
-    assert loads_raw(source.read_text(encoding="utf-8"), format="cff") == expected
 
 
 def test_cff_values_are_kept_as_written() -> None:
@@ -73,34 +57,6 @@ def test_cff_without_cff_metadata_raises_parse_error(text: str) -> None:
 def test_cff_invalid_yaml_raises_parse_error(text: str) -> None:
     with pytest.raises(ParseError, match="Could not parse CFF input"):
         loads_raw(text, format="cff")
-
-
-@pytest.mark.parametrize(
-    ("name", "dropped"),
-    [
-        (
-            "software",
-            "authors/orcid, authors/affiliation, authors/website, contact/email, "
-            "identifiers/description, identifiers",
-        ),
-        ("preferred_citation", "preferred-citation, references"),
-    ],
-)
-def test_cff_fixtures_load_normalized(name: str, dropped: str) -> None:
-    source = DATA / f"{name}.cff"
-    expected = json.loads((DATA / f"{name}_expected.json").read_text(encoding="utf-8"))
-    message = (
-        f"Dropped CFF data without a normalized field mapping: {dropped}. "
-        "Use load_raw() to access it."
-    )
-
-    for load_fixture in (
-        lambda: load(source),
-        lambda: loads(source.read_text(encoding="utf-8"), format="cff"),
-    ):
-        with pytest.warns(UserWarning) as captured:
-            assert load_fixture() == expected
-        assert [str(warning.message) for warning in captured] == [message]
 
 
 @pytest.mark.parametrize(

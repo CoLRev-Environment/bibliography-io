@@ -1,0 +1,54 @@
+[
+  {
+    "ID": "id_0006185",
+    "ENTRYTYPE": "article",
+    "author": "Iliodromitis E. K.Paplois A.Gritsopoulos G.Kremastinos D. T.Yellon D. M.Hausenloy D. J.",
+    "year": "2009",
+    "title": "The role of the Reperfusion Injury Salvage Kinase (RISK) pathway in remote ischaemic preconditioning and postconditioning",
+    "journal": "European Journal of Heart Failure Supplement",
+    "volume": "8",
+    "number": "Supplement 2",
+    "pages": "ii654",
+    "abstract": "Purpose: The Reperfusion Injury Salvage Kinase (RISK) pathway is the term given to pro-survival kinases such as the PI3K-Akt cascade which confer cardioprotection at the time of myocardial reperfusion following an infarct. Applying brief ischaemia/reperfusion to a limb either prior to myocardial ischaemia {remote ischaemic preconditioning RIPC) or after the onset of myocardial ischaemia (remote ischaemic postconditioning RIPost) can reduce myocardial infarct size. We hypothesised that RIPC and RIPost limit myocardial infarct size through the activation of the myocardial RISK pathway.Methods: Mini-swines (25-30kg) were subjected to in situ left anterior descending (LAD) coronary artery ischaemia (60 min) followed by myocardial reperfusion (180 min) at the end of which myocardial infarct size was determined using tetrazolium staining. Animals were randomised to the following experimental protocols: (1) Control- No additional intervention; (2) RIPC- Four-5 min cycles of lower limb ischaemia/reperfusion (femoral artery clamping and declamping) were administered prior to the onset of myocardial ischaemia; (3) RIPC+wort: Wortmannin (20pg/kg a PI3K inhibitor) was given intravenously 30 seconds before myocardial reperfusion to RIPC-treated animals; (4) RIPost- Four-5 min cycles of lower limb ischaemia/reperfusion were administered at the end of myocardial ischaemia one minute before the onset of myocardial reperfusion; (5) RIPost+wort; Wortmannin was given 30 seconds before myocardial reperfusion to RI Post-treated animals.Results: Both RIPC and RIPost significantly reduced myocardial infarct size (13.3+/-2.2% with RIPC 18.2+/-2.0% with RIPost versus 48.8+/-4.2% in control:P<0.05:N>5/group). Interestingly pharmacologically inhibiting the PI3K-Akt pathway at the onset of myocardial reperfusion using Wortmannin abolished the infarct-limiting effects of RIPC but not RIPost {33.2+/-6% with RIPC+wort. 18.0+/-3.4% with RIPost+wort versus 48.8+/-4.2% in control :P<0.05: N>6/group).Conclusion: Remote ischaemic preconditioning using lower limb ischaemia reduces myocardial infarct size by activating the PI3K-AM component of the RISK pathway. However remote ischaemic postconditioning does not appear to require activation of this component of the RISK pathway to confer its cardioprotective effect.",
+    "doi": "http://dx.doi.org/10.1093/eurjhf/hfp063"
+  },
+  {
+    "ID": "stray_closing_brace",
+    "ENTRYTYPE": "article",
+    "author": "",
+    "year": "2021",
+    "title": "Outcomes at 12 months} in a heart failure cohort",
+    "journal": "",
+    "volume": "",
+    "number": "",
+    "pages": "",
+    "abstract": "",
+    "doi": ""
+  },
+  {
+    "ID": "stray_and_balanced_braces",
+    "ENTRYTYPE": "article",
+    "author": "",
+    "year": "2022",
+    "title": "{DNA} damage after {remote ischaemic conditioning",
+    "journal": "",
+    "volume": "",
+    "number": "",
+    "pages": "",
+    "abstract": "Balanced {RNA} groups stay; a stray } brace is escaped.",
+    "doi": ""
+  },
+  {
+    "ID": "balanced_braces_only",
+    "ENTRYTYPE": "article",
+    "author": "",
+    "year": "2023",
+    "title": "The {RISK} pathway and {PI3K-Akt} signalling",
+    "journal": "",
+    "volume": "",
+    "number": "",
+    "pages": "",
+    "abstract": "Already escaped \\{literal\\} braces stay unchanged.",
+    "doi": ""
+  }
+]

@@ -1,40 +1,14 @@
 """Tests for loading BibTeX."""
 
-import json
 from pathlib import Path
 
 import pytest
 
 import bibliography_io as bibio
-from bibliography_io import load, load_raw, loads, loads_raw, to_string
+from bibliography_io import load, loads, loads_raw, to_string
 from bibliography_io.exceptions import ParseError
 
-DATA = Path(__file__).parents[1] / "data" / "bib"
-ORIGINAL_DUPLICATE_FIXTURE = DATA / "load.bib"
-
-
-def test_loading_preserves_duplicate_record_ids() -> None:
-    records = load_raw(ORIGINAL_DUPLICATE_FIXTURE)
-    repeated = [
-        record
-        for record in records
-        if record["ID"] == "articlewriter_firstrandomword_2020"
-    ]
-
-    assert len(repeated) == 2
-    assert len(records) == 6
-    assert {record["doi"] for record in repeated} == {
-        "10.3333/XYZ.V4444.04",
-        "10.3333/XYZ.V4444.04a",
-    }
-
-
-def test_loading_matches_expected_records() -> None:
-    source = DATA / "load.bib"
-    expected = json.loads((DATA / "load_raw_expected.json").read_text(encoding="utf-8"))
-
-    assert load_raw(source) == expected
-    assert loads_raw(source.read_text(encoding="utf-8"), format="bib") == expected
+DATA = Path(__file__).parents[1] / "data" / "loaders" / "bib"
 
 
 def test_load_raw_bibtex_replaces_whitespace_in_field_names() -> None:
@@ -50,21 +24,6 @@ def test_load_raw_bibtex_replaces_whitespace_in_field_names() -> None:
             "key_words": "x",
             "author_name": "y",
             "title": "z",
-        }
-    ]
-
-
-def test_load_raw_bibtex_with_quoted_values() -> None:
-    records = load_raw(DATA / "load_quoted.bib")
-
-    assert records == [
-        {
-            "ID": "quoted_fields",
-            "ENTRYTYPE": "article",
-            "author": "Smith, Jane and Doe, John",
-            "title": "A title delimited by double quotes",
-            "journal": "Journal of Examples",
-            "year": "2024",
         }
     ]
 

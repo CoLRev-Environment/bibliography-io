@@ -8,7 +8,7 @@ import pytest
 import bibliography_io as bibio
 from bibliography_io import load
 
-DATA = Path(__file__).parents[1] / "data" / "xlsx"
+DATA = Path(__file__).parents[1] / "data" / "loaders" / "xlsx"
 ORIGINAL_DUPLICATE_FIXTURE = DATA / "duplicate_ids.xlsx"
 
 

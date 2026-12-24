@@ -1,0 +1,38 @@
+{
+  "000001": {
+    "ENTRYTYPE": "article",
+    "title": "Title from TI",
+    "abstract": "Abstract from AB",
+    "ID": "000001"
+  },
+  "000002": {
+    "ENTRYTYPE": "article",
+    "title": "Title from T1",
+    "abstract": "Abstract from N2",
+    "ID": "000002"
+  },
+  "000003": {
+    "ENTRYTYPE": "article",
+    "title": "Title from T1 when TI is empty",
+    "abstract": "Abstract from N2 when AB is empty",
+    "ID": "000003"
+  },
+  "000004": {
+    "ENTRYTYPE": "article",
+    "title": "Title from TI when T1 is empty",
+    "abstract": "Abstract from AB when N2 is empty",
+    "ID": "000004"
+  },
+  "000005": {
+    "ENTRYTYPE": "article",
+    "title": "Identical title",
+    "abstract": "Identical abstract",
+    "ID": "000005"
+  },
+  "000006": {
+    "ENTRYTYPE": "article",
+    "title": "Conflicting title from TI",
+    "abstract": "Conflicting abstract from AB",
+    "ID": "000006"
+  }
+}

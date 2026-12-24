@@ -1,0 +1,3 @@
+[
+  "Dropped XML data without a normalized field mapping: @ID, name/@type, typeOfResource, titleInfo/@lang, titleInfo, originInfo/issuance, relatedItem/@href. Use load_raw() to access it."
+]

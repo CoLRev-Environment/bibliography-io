@@ -1,0 +1,3 @@
+[
+  "Dropped CFF data without a normalized field mapping: authors/orcid, authors/affiliation, authors/website, contact/email, identifiers/description, identifiers. Use load_raw() to access it."
+]

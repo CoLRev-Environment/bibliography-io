@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -10,9 +9,7 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from bibliography_io import load, load_raw, loads, loads_raw
-
-DATA = Path(__file__).parents[1] / "data" / "md"
+from bibliography_io import load, loads, loads_raw
 
 
 def _install_fake_grobid(
@@ -48,37 +45,6 @@ def _install_fake_grobid(
     module.GrobidClient = FakeGrobidClient
     module.TEIDocument = FakeTEIDocument
     monkeypatch.setitem(sys.modules, "grobid_tei", module)
-
-
-@pytest.mark.usefixtures("no_markdown_backend")
-def test_markdown_fixture_matches_expected_records(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    grobid_tei = pytest.importorskip("grobid_tei")
-    # load_grobid_tei.xml is GROBID 0.9.0's response for load.md; only the
-    # service call is replaced, the TEI is parsed by the real grobid_tei package.
-    tei_xml = (DATA / "load_grobid_tei.xml").read_bytes()
-    citations: list[list[str]] = []
-
-    class CapturedGrobidClient:
-        def __init__(self, *, service_url: str) -> None:
-            pass
-
-        def process_citation_list(
-            self, citation_list: list[str], *, consolidate_citations: bool = False
-        ) -> bytes:
-            citations.append(citation_list)
-            return tei_xml
-
-    monkeypatch.setattr(grobid_tei, "GrobidClient", CapturedGrobidClient)
-    raw_expected = json.loads(
-        (DATA / "load_raw_expected.json").read_text(encoding="utf-8")
-    )
-    expected = json.loads((DATA / "load_expected.json").read_text(encoding="utf-8"))
-
-    assert load_raw(DATA / "load.md") == raw_expected
-    assert load(DATA / "load.md") == expected
-    assert [len(citation_list) for citation_list in citations] == [6, 6]
 
 
 def test_markdown_loader_uses_registered_backend(

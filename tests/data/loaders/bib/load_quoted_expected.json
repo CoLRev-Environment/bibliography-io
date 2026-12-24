@@ -1,0 +1,10 @@
+{
+  "quoted_fields": {
+    "ID": "quoted_fields",
+    "ENTRYTYPE": "article",
+    "author": "Smith, Jane and Doe, John",
+    "title": "A title delimited by double quotes",
+    "journal": "Journal of Examples",
+    "year": "2024"
+  }
+}

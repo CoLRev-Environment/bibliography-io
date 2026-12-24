@@ -8,7 +8,7 @@ import pytest
 import bibliography_io as bibio
 from bibliography_io import OptionalBackendUnavailableError, load_raw, loads_raw, write
 
-DATA = Path(__file__).parents[1] / "data"
+DATA = Path(__file__).parents[1] / "data" / "loaders"
 
 
 @pytest.mark.usefixtures("no_markdown_backend")
