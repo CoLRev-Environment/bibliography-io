@@ -44,6 +44,11 @@ appends alphabetic suffixes to duplicate citation keys, and replaces whitespace
 in field names with underscores. The optional ``logger`` argument defaults to
 the ``bibliography_io`` package logger.
 
+BibTeX crossref API
+-------------------
+
+.. autofunction:: bibliography_io.resolve_crossref
+
 The convenience loaders apply generic normalization when ``source`` is omitted.
 If ``source`` is supplied, they select an installed CoLRev search-source package
 by its unique endpoint identifier (for example, ``colrev.crossref``).

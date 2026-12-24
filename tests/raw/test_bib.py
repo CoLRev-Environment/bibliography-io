@@ -7,14 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from bibliography_io import load_raw, loads, loads_raw, to_string
+from bibliography_io import load_raw, loads, loads_raw, resolve_crossref, to_string
 from bibliography_io import update, write, write_string
 from bibliography_io.exceptions import ParseError
 from bibliography_io.exceptions import RecordValidationError
 from bibliography_io.exceptions import SerializationError
 from bibliography_io.exceptions import UnsupportedFormatError
 from bibliography_io.loaders.bibtex import run_fix_bib_file
-from bibliography_io.loaders.bibtex import run_resolve_crossref
 
 DATA = Path(__file__).parents[1] / "data" / "bib"
 ORIGINAL_DUPLICATE_FIXTURE = DATA / "load.bib"
@@ -913,7 +912,7 @@ def test_resolve_crossref_inherits_parent_fields_and_removes_parent(caplog) -> N
         "standalone": {"ID": "standalone", "ENTRYTYPE": "article"},
     }
 
-    run_resolve_crossref(records, logger=logging.getLogger(__name__))
+    resolve_crossref(records, logger=logging.getLogger(__name__))
 
     assert records == {
         "child": {
@@ -929,10 +928,11 @@ def test_resolve_crossref_inherits_parent_fields_and_removes_parent(caplog) -> N
 def test_resolve_crossref_logs_and_preserves_child_for_missing_parent(caplog) -> None:
     records = {"child": {"ID": "child", "crossref": "missing"}}
 
-    run_resolve_crossref(records, logger=logging.getLogger(__name__))
+    resolve_crossref(records)
 
     assert records == {"child": {"ID": "child", "crossref": "missing"}}
     assert "crossref record (ID=missing) not found" in caplog.text
+    assert [record.name for record in caplog.records] == ["bibliography_io"]
 
 
 def test_resolve_crossref_removes_shared_parent_only_once() -> None:
@@ -942,7 +942,7 @@ def test_resolve_crossref_removes_shared_parent_only_once() -> None:
         "parent": {"ID": "parent", "booktitle": "Conference"},
     }
 
-    run_resolve_crossref(records, logger=logging.getLogger(__name__))
+    resolve_crossref(records, logger=logging.getLogger(__name__))
 
     assert records == {
         "first": {"ID": "first", "booktitle": "Conference"},

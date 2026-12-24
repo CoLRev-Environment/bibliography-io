@@ -52,6 +52,33 @@ def fix_bib_file(filename: str | Path, *, logger: logging.Logger | None = None) 
     run_fix_bib_file(Path(filename), logger=logger)
 
 
+def resolve_crossref(
+    records: dict[str, dict[str, Any]], *, logger: logging.Logger | None = None
+) -> None:
+    """Resolve BibTeX ``crossref`` fields by modifying the records in place.
+
+    Each record whose ``crossref`` field names the ID of another record
+    receives the fields of that record that it does not have, and loses its
+    ``crossref`` field. Records referenced this way are removed. A record whose
+    ``crossref`` names no record is kept unchanged, and the missing ID is
+    logged as an error.
+
+    Args:
+        records: ID-keyed records, for example as returned by :func:`load` or
+            :func:`load_primary`.
+        logger: Optional logger used to report missing referenced records.
+            Defaults to the ``bibliography_io`` package logger.
+
+    Returns:
+        None
+    """
+    from .loaders.bibtex import run_resolve_crossref
+
+    if logger is None:
+        logger = logging.getLogger(__name__)
+    run_resolve_crossref(records, logger=logger)
+
+
 def write_string(
     records: Any,
     format: str,
@@ -1320,6 +1347,7 @@ __all__ = [
     "loads",
     "loads_primary",
     "loads_raw",
+    "resolve_crossref",
     "to_string",
     "update",
     "write",

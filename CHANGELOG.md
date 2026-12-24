@@ -46,6 +46,10 @@ Notable changes to bibliography-io are documented here.
   to one record with ``ENTRYTYPE`` ``software`` or ``dataset``. Author details
   other than names, further identifiers, the preferred citation, and
   references are dropped and listed in a ``UserWarning``.
+- Expose ``resolve_crossref()`` in the public API. It resolves BibTeX
+  ``crossref`` fields in ID-keyed records in place: records inherit the
+  missing fields of the record they reference, and referenced records are
+  removed.
 
 ### Changed
 
