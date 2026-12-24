@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import warnings
 from collections.abc import Iterable, Mapping
 from enum import Enum
@@ -737,6 +738,43 @@ def _validate_primary_record_values(
                 )
 
 
+_PRIMARY_ID = re.compile(r"[^\s\"#%'(),={}]+")
+_PRIMARY_ENTRYTYPE = re.compile(r"[\w-]+")
+_PRIMARY_FIELD_NAME = re.compile(r"[\w.+:-]+")
+
+
+def _validate_primary_names(records: list[dict[str, Any]]) -> None:
+    """Require IDs, entry types, and field names that BibTeX loading reads back."""
+    for record in records:
+        record_id = record["ID"]
+        if not _PRIMARY_ID.fullmatch(record_id):
+            raise RecordValidationError(
+                f"primary record ID {record_id!r} must not contain whitespace or "
+                "any of \"#%'(),={}"
+            )
+        if not _PRIMARY_ENTRYTYPE.fullmatch(record["ENTRYTYPE"]):
+            raise RecordValidationError(
+                f"primary record {record_id!r} ENTRYTYPE {record['ENTRYTYPE']!r} "
+                "must contain only letters, digits, underscores, and hyphens"
+            )
+        lowercase_fields: dict[str, str] = {}
+        for field in record:
+            if field in {"ID", "ENTRYTYPE"}:
+                continue
+            if not isinstance(field, str) or not _PRIMARY_FIELD_NAME.fullmatch(field):
+                raise RecordValidationError(
+                    f"primary record {record_id!r} field name {field!r} must "
+                    "contain only letters, digits, and the characters _.+:-"
+                )
+            if field.lower() in lowercase_fields:
+                raise RecordValidationError(
+                    f"primary record {record_id!r} field names "
+                    f"{lowercase_fields[field.lower()]!r} and {field!r} differ "
+                    "only in case"
+                )
+            lowercase_fields[field.lower()] = field
+
+
 def _normalize_primary_record(record: Mapping[str, Any]) -> dict[str, Any]:
     """Copy a primary record, converting enum field values to member names."""
     return {
@@ -759,7 +797,8 @@ def loads_primary(
     through
     ``mapping_fields`` or ``list_fields`` to retain their structured values.
     Values are validated rather than normalized. Primary-data loading supports
-    BibTeX only.
+    BibTeX only and parses it strictly: malformed entries raise
+    :class:`ParseError` instead of being skipped or merged.
     """
     format_name = normalize_format(format)
     _validate_primary_load_format(format_name)
@@ -773,6 +812,7 @@ def loads_primary(
         mapping_fields=mappings,
         list_fields=lists,
         location="<string>",
+        strict=True,
     )
     _validate_primary_record_values(records, mapping_fields=mappings, list_fields=lists)
     return _index_primary_records(records)
@@ -798,7 +838,9 @@ def load_primary(
     fields through ``mapping_fields`` or ``list_fields`` to decode their BibTeX
     values into dictionaries or lists. Other value types raise
     ``RecordValidationError`` rather than being converted or combined.
-    Primary-data loading supports BibTeX only.
+    Primary-data loading supports BibTeX only and parses it strictly:
+    malformed entries raise :class:`ParseError` instead of being skipped or
+    merged.
     """
     if not isinstance(header_only, bool):
         raise TypeError("header_only must be a bool")
@@ -822,6 +864,7 @@ def load_primary(
             list_fields=lists,
             location=source,
             header_only=True,
+            strict=True,
         )
         _validate_primary_record_values(
             records, mapping_fields=mappings, list_fields=lists
@@ -845,6 +888,7 @@ def load_primary(
             mapping_fields=mappings,
             list_fields=lists,
             location=source,
+            strict=True,
         )
         _validate_primary_record_values(
             records, mapping_fields=mappings, list_fields=lists
@@ -1003,6 +1047,7 @@ def _write_records(
         _validate_primary_record_values(
             values, mapping_fields=mappings, list_fields=lists
         )
+        _validate_primary_names(values)
     ordered_fields = _normalize_field_order(format_name, field_order)
     normalized = (
         {record["ID"]: record for record in values}
@@ -1043,6 +1088,7 @@ def _write_records(
             list_fields=lists,
             field_order=ordered_fields,
             sort_fields=sort_fields,
+            strict=True,
         )
     else:
         output = write_string(
@@ -1121,7 +1167,10 @@ def write_primary(
     IDs must be unique and non-empty, ``ENTRYTYPE`` values must be non-empty
     strings, and ordinary field values must be strings. Declare structured
     mapping and list fields with ``mapping_fields`` and ``list_fields``.
-    Primary records are always sorted by ID.
+    Primary records are always sorted by ID. Records that BibTeX loading could
+    not read back raise :class:`RecordValidationError` or
+    :class:`SerializationError`; otherwise :func:`load_primary` returns them in
+    canonical form, for example with lowercase field names and stripped values.
     """
     _write_records(
         records,
@@ -1151,7 +1200,8 @@ def update(
     byte-scanning update assumes entry headers are on their own lines and that
     field text does not contain ``@`` at the start of a line. IDs must be
     unique, ``ENTRYTYPE`` values must be non-empty strings, and values outside declared
-    mapping and list fields must be strings.
+    mapping and list fields must be strings. Records are validated and written
+    as with :func:`write_primary`.
     """
     if not isinstance(records, Mapping):
         raise RecordValidationError(
@@ -1176,6 +1226,7 @@ def update(
 
     mappings, lists = _structured_fields("bib", mapping_fields, list_fields)
     _validate_primary_record_values(values, mapping_fields=mappings, list_fields=lists)
+    _validate_primary_names(values)
     ordered_fields = _normalize_field_order("bib", field_order)
     from .writers.bibtex import write_bibtex
 
@@ -1199,6 +1250,7 @@ def update(
                 list_fields=lists,
                 field_order=ordered_fields,
                 sort_fields=sort_fields,
+                strict=True,
             )
             + "\n"
         ).encode("utf-8")

@@ -36,10 +36,33 @@ provenance mappings and string lists with ``mapping_fields`` and
 applies when writing with ``write_primary()``. See the
 :doc:`../raw_data/bibtex` guide for BibTeX syntax.
 
-Primary writes validate records and sort them by ID. Field names containing
-whitespace raise ``RecordValidationError``, because BibTeX loading replaces
-that whitespace with underscores and the record would not load unchanged. The
-legacy ``write(..., primary=True)`` option is deprecated and emits
+Primary loading is strict. Apart from complete entries, a file may contain
+only whitespace, ``%`` comment lines, ``@comment``, and ``@preamble``, and
+each entry may contain a field only once. Unclosed entries or values, other
+text outside entries, ``@string`` macros, and ``#`` concatenation raise
+``ParseError`` with the line number instead of loading records that differ
+from the file. Text that looks like an entry inside a field value remains part
+of the value. ``load_raw()`` and ``load()`` remain lenient.
+
+Primary writes validate records and sort them by ID. Records that BibTeX
+loading could not read back raise ``RecordValidationError``: IDs containing
+whitespace or any of ``"#%'(),={}``, ``ENTRYTYPE`` values with characters
+other than letters, digits, underscores, and hyphens, field names with
+characters other than letters, digits, and ``_.+:-``, and field names that
+differ only in case. Structured values that the delimited format cannot hold
+raise ``SerializationError``; see :ref:`structured-bibtex-fields`.
+
+``load_primary()`` returns written records in canonical form: field names and
+``ENTRYTYPE`` are lowercase, values have no surrounding whitespace and use
+``\n`` line breaks, values that are empty after stripping are omitted,
+unbalanced braces are escaped with a backslash (``write_primary()`` warns),
+enum values become their member names, ``colrev_origin`` items are sorted and
+deduplicated, and provenance notes are sorted. Records in canonical form,
+including records
+loaded from a file written by ``write_primary()``, load unchanged, and writing
+them again produces identical output.
+
+The legacy ``write(..., primary=True)`` option is deprecated and emits
 ``FutureWarning``; use ``write_primary()`` instead. For BibTeX output options,
 see :doc:`../exports/bibtex`.
 
@@ -92,9 +115,12 @@ entry per line. An empty note therefore yields ``field:source;;``. List values
 use one semicolon-terminated item per line. Both are wrapped in ordinary
 BibTeX braces, and each emitted BibTeX field ends with a comma, including the
 last field in an entry. Semicolons, braces, and newlines are reserved delimiters
-and are rejected inside source, note, and list-item values. Empty mappings and
-lists are written as empty braced values. The loader parses these forms back
-into Python dictionaries and lists when the corresponding fields are declared.
+and are rejected inside source, note, and list-item values. When exporting
+with ``write()``, ``colrev_origin`` and the ``colrev_*_provenance`` fields keep
+their legacy formatting, which replaces these characters and ``=`` in
+provenance with underscores; primary writes reject them instead. Empty mappings
+and lists are omitted. The loader parses these forms back into Python
+dictionaries and lists when the corresponding fields are declared.
 
 BibTeX field names are padded to a fixed width of 28 characters before the two
 spaces preceding ``=``. This width matches ``colrev_masterdata_provenance``;

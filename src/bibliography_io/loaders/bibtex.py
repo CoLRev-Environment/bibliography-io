@@ -152,6 +152,212 @@ def _decode_list(value: str, field: str) -> list[str]:
     return [item.strip() for item in value.split(";") if item.strip()]
 
 
+def _field_value(
+    field_name: str,
+    raw_value: str,
+    *,
+    mapping_fields: frozenset[str],
+    list_fields: frozenset[str],
+) -> Any:
+    """Remove a value's delimiters and decode declared structured fields."""
+    raw_value = raw_value.strip()
+    value = raw_value
+    if (value.startswith("{") and value.endswith("}")) or (
+        value.startswith('"') and value.endswith('"')
+    ):
+        value = value[1:-1]
+    value = value.strip()
+    if field_name not in mapping_fields | list_fields:
+        return value
+    if not raw_value.startswith("{"):
+        raise ParseError(
+            f"Structured BibTeX field {field_name!r} must use a braced value"
+        )
+    value = value.lstrip("{").rstrip("}")
+    if field_name in mapping_fields:
+        return _decode_mapping(value, field_name)
+    return _decode_list(value, field_name)
+
+
+_SPACE = re.compile(r"\s*")
+_ENTRY_HEADER = re.compile(r"@([\w-]+)\s*([{(])")
+_ENTRY_ID = re.compile(r"\s*([^\s\"#%'(),={}]+)")
+_FIELD_NAME = re.compile(r"[\w.+:-]+")
+_BARE_VALUE = re.compile(r"[^\s\"#%'(),={}\\]+")
+_BLOCK_SPECIALS = {"{": re.compile(r"[\\{}]"), "(": re.compile(r"[\\()]")}
+_QUOTED_SPECIALS = re.compile(r'[\\{}"]')
+
+
+def _block_end(text: str, start: int, opening: str = "{") -> int:
+    """Return the index after the delimiter closing ``text[start]``, or -1.
+
+    A backslash escapes the next character, so ``\\{`` and ``\\}`` do not
+    count toward nesting.
+    """
+    specials = _BLOCK_SPECIALS[opening]
+    depth = 0
+    position = start
+    while match := specials.search(text, position):
+        position = match.end()
+        char = match.group()
+        if char == "\\":
+            position += 1
+        elif char == opening:
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0:
+                return position
+    return -1
+
+
+def _quoted_end(text: str, start: int) -> int:
+    """Return the index after the quote closing ``text[start]``, or -1.
+
+    Quotes inside braces do not end the value, and braces must balance.
+    """
+    depth = 0
+    position = start + 1
+    while match := _QUOTED_SPECIALS.search(text, position):
+        position = match.end()
+        char = match.group()
+        if char == "\\":
+            position += 1
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth < 0:
+                return -1
+        elif depth == 0:
+            return position
+    return -1
+
+
+def _line(text: str, position: int) -> int:
+    return text.count("\n", 0, position) + 1
+
+
+def _unexpected_entry_text(
+    text: str, position: int, record_id: str, entry_start: int
+) -> ParseError:
+    """Describe a grammar error, reporting an entry header as an unclosed entry."""
+    if position == len(text) or text[position] == "@":
+        return ParseError(
+            f"BibTeX entry {record_id!r} on line {_line(text, entry_start)} "
+            "is not closed"
+        )
+    return ParseError(
+        f"Unexpected text in BibTeX entry {record_id!r} on line {_line(text, position)}"
+    )
+
+
+def _load_primary_entries(
+    text: str,
+    *,
+    mapping_fields: frozenset[str],
+    list_fields: frozenset[str],
+    header_only: bool,
+) -> list[dict[str, Any]]:
+    """Parse primary BibTeX strictly, entry by entry.
+
+    Outside entries, only whitespace, ``%`` comment lines, ``@comment``, and
+    ``@preamble`` are allowed. Entries must be closed, list each field once,
+    and must not use ``@string`` macros or ``#`` concatenation. Text that
+    looks like an entry inside a field value remains part of that value.
+    """
+    records = []
+    position = 0
+    while True:
+        position = _SPACE.match(text, position).end()
+        if position == len(text):
+            return records
+        if text[position] == "%":
+            newline = text.find("\n", position)
+            position = len(text) if newline < 0 else newline
+            continue
+        entry_start = position
+        header = _ENTRY_HEADER.match(text, position)
+        if header is None:
+            raise ParseError(
+                "Unexpected text outside BibTeX entries on line "
+                f"{_line(text, position)}"
+            )
+        entrytype, opening = header.group(1).lower(), header.group(2)
+        closing = "}" if opening == "{" else ")"
+        if entrytype in {"comment", "preamble"}:
+            position = _block_end(text, header.end() - 1, opening)
+            if position < 0:
+                raise ParseError(
+                    f"BibTeX @{entrytype} on line {_line(text, entry_start)} "
+                    "is not closed"
+                )
+            continue
+        if entrytype == "string":
+            raise ParseError(
+                "BibTeX @string macros are not supported for primary data "
+                f"(line {_line(text, entry_start)})"
+            )
+        key = _ENTRY_ID.match(text, header.end())
+        if key is None:
+            raise ParseError(
+                f"Invalid BibTeX entry header on line {_line(text, entry_start)}"
+            )
+        record_id = key.group(1)
+        record: dict[str, Any] = {"ID": record_id, "ENTRYTYPE": entrytype}
+        field_names: set[str] = set()
+        position = key.end()
+        while True:
+            position = _SPACE.match(text, position).end()
+            if text.startswith(closing, position):
+                position += 1
+                break
+            if not text.startswith(",", position):
+                raise _unexpected_entry_text(text, position, record_id, entry_start)
+            position = _SPACE.match(text, position + 1).end()
+            if text.startswith(closing, position):
+                position += 1
+                break
+            field = _FIELD_NAME.match(text, position)
+            if field is None:
+                raise _unexpected_entry_text(text, position, record_id, entry_start)
+            field_name = field.group().lower()
+            if field_name in field_names:
+                raise ParseError(
+                    f"Duplicate field {field_name!r} in BibTeX entry "
+                    f"{record_id!r} on line {_line(text, position)}"
+                )
+            field_names.add(field_name)
+            position = _SPACE.match(text, field.end()).end()
+            if not text.startswith("=", position):
+                raise _unexpected_entry_text(text, position, record_id, entry_start)
+            value_start = _SPACE.match(text, position + 1).end()
+            if text.startswith("{", value_start):
+                position = _block_end(text, value_start)
+            elif text.startswith('"', value_start):
+                position = _quoted_end(text, value_start)
+            else:
+                bare_value = _BARE_VALUE.match(text, value_start)
+                if bare_value is None:
+                    raise _unexpected_entry_text(
+                        text, value_start, record_id, entry_start
+                    )
+                position = bare_value.end()
+            if position < 0:
+                raise ParseError(
+                    f"Value of field {field_name!r} in BibTeX entry {record_id!r} "
+                    f"on line {_line(text, value_start)} is not closed"
+                )
+            if not header_only or field_name in _HEADER_FIELDS:
+                record[field_name] = _field_value(
+                    field_name,
+                    text[value_start:position],
+                    mapping_fields=mapping_fields,
+                    list_fields=list_fields,
+                )
+        records.append(record)
+
+
 def load_bibtex(
     text: str,
     *,
@@ -159,8 +365,20 @@ def load_bibtex(
     list_fields: frozenset[str] = frozenset(),
     normalize: bool = True,
     header_only: bool = False,
+    strict: bool = False,
 ) -> list[dict[str, Any]] | dict[str, dict[str, Any]]:
-    """Load BibTeX entries, optionally extracting only their headers."""
+    """Load BibTeX entries, optionally extracting only their headers.
+
+    ``strict=True`` selects the primary-data parser, which raises
+    :class:`ParseError` instead of skipping or merging malformed entries.
+    """
+    if strict:
+        return _load_primary_entries(
+            text,
+            mapping_fields=mapping_fields,
+            list_fields=list_fields,
+            header_only=header_only,
+        )
     parsed = []
     for entry in re.finditer(r"@([\w-]+)\s*[{(]\s*([^,\s]+)\s*,", text):
         start = entry.end()
@@ -197,27 +415,13 @@ def load_bibtex(
         body = text[start:end]
         header_fields = _HEADER_FIELDS if header_only else None
         for field_name, raw_value in _parse_fields(body, field_filter=header_fields):
-            raw_value = raw_value.strip()
-            value = raw_value
-            if (value.startswith("{") and value.endswith("}")) or (
-                value.startswith('"') and value.endswith('"')
-            ):
-                value = value[1:-1]
             field_name = re.sub(r"\s+", "_", field_name.lower())
-            value = value.strip()
-            if field_name in mapping_fields | list_fields:
-                if not raw_value.startswith("{"):
-                    raise ParseError(
-                        f"Structured BibTeX field {field_name!r} must use a braced value"
-                    )
-                value = value.lstrip("{").rstrip("}")
-                record[field_name] = (
-                    _decode_mapping(value, field_name)
-                    if field_name in mapping_fields
-                    else _decode_list(value, field_name)
-                )
-            else:
-                record[field_name] = value
+            record[field_name] = _field_value(
+                field_name,
+                raw_value,
+                mapping_fields=mapping_fields,
+                list_fields=list_fields,
+            )
         parsed.append(record)
     if text.strip() and not parsed:
         raise ParseError("No BibTeX entries found")

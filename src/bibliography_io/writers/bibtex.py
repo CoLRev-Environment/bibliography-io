@@ -64,6 +64,17 @@ def _legacy_provenance_values(value: dict[str, Any], field: str) -> list[str]:
     return entries
 
 
+def _primary_provenance_values(value: dict[str, Any], field: str) -> list[str]:
+    """Serialize legacy provenance with sorted notes, rejecting lossy values."""
+    _encode_mapping(value, field)
+    entries = []
+    for name, provenance in value.items():
+        items = (item.strip() for item in provenance.get("note", "").split(","))
+        note = ",".join(sorted(item for item in items if item))
+        entries.append(f"{name}:{provenance['source']};{note};")
+    return entries
+
+
 def _legacy_list_value(value: list[Any], field: str) -> str:
     if any(not isinstance(item, str) for item in value):
         raise SerializationError(
@@ -111,6 +122,10 @@ def _brace_scalar(value: Any) -> tuple[str, int]:
     if isinstance(value, (dict, list, tuple, set)):
         raise SerializationError(f"Cannot write non-scalar BibTeX value: {value!r}")
     text, escaped_count = _escape_unbalanced_braces(str(value))
+    if (len(text) - len(text.rstrip("\\"))) % 2:
+        # An unpaired trailing backslash would escape the closing brace.
+        # Loading strips the separating space again.
+        text += " "
     return "{" + text + "}", escaped_count
 
 
@@ -165,8 +180,15 @@ def write_bibtex(
     list_fields: frozenset[str] = frozenset(),
     field_order: tuple[str, ...] | None = None,
     sort_fields: bool = True,
+    strict: bool = False,
 ) -> str:
-    """Write normalized records as BibTeX."""
+    """Write normalized records as BibTeX.
+
+    ``strict=True`` writes primary data: values that BibTeX loading would not
+    read back raise :class:`SerializationError` instead of being sanitized or
+    dropped. Values that are empty after stripping and empty list items are
+    omitted, as loading would omit or strip them.
+    """
     preferred_fields = (
         field_order
         if field_order is not None
@@ -210,9 +232,14 @@ def write_bibtex(
         for key, value in ordered_fields:
             if key in {"ID", "ENTRYTYPE"}:
                 continue
+            if strict and isinstance(value, list):
+                value = [
+                    item.strip() if isinstance(item, str) else item for item in value
+                ]
+                value = [item for item in value if item != ""]
             if (
                 isinstance(value, str)
-                and value == ""
+                and (value == "" or strict and not value.strip())
                 or isinstance(value, dict)
                 and not value
                 or isinstance(value, list)
@@ -222,18 +249,30 @@ def write_bibtex(
 
             field_name = key.lower()
             if field_name == "colrev_origin" and isinstance(value, list):
+                if strict:
+                    for item in value:
+                        _validate_delimited_text(item, field=key)
                 values = _origin_values(value)
                 value = "{" + ("\n" + " " * 36).join(values) + "}"
             elif field_name in {
                 "colrev_masterdata_provenance",
                 "colrev_data_provenance",
             } and isinstance(value, dict):
-                values = _legacy_provenance_values(value, key)
+                values = (
+                    _primary_provenance_values(value, key)
+                    if strict
+                    else _legacy_provenance_values(value, key)
+                )
                 value = "{" + ("\n" + " " * 36).join(values) + "}"
-            elif field_name in {
-                "colrev_masterdata_provenance",
-                "colrev_data_provenance",
-            } and isinstance(value, list):
+            elif (
+                not strict
+                and field_name
+                in {
+                    "colrev_masterdata_provenance",
+                    "colrev_data_provenance",
+                }
+                and isinstance(value, list)
+            ):
                 value = "{" + _legacy_list_value(value, key) + "}"
             elif field_name in mapping_fields | list_fields:
                 expected_type = dict if field_name in mapping_fields else list

@@ -86,12 +86,35 @@ Notable changes to bibliography-io are documented here.
   and ``loads_raw()`` no longer add ``ENTRYTYPE`` to ENL records.
 - ``load_raw()`` and ``loads_raw()`` no longer add ``ENTRYTYPE`` to NBIB
   records; ``load()`` and ``loads()`` still assign ``article``.
+- ``load_primary()`` and ``loads_primary()`` parse BibTeX strictly. Unclosed
+  entries or values, duplicate fields, ``@string`` macros, ``#``
+  concatenation, and text outside entries other than ``%`` comment lines,
+  ``@comment``, and ``@preamble`` raise ``ParseError`` with the line number.
+  Previously, an entry missing its closing brace took the fields of the
+  following entry, and text such as ``@misc{key,`` inside a field value
+  loaded as an additional record. Primary loading is also about ten times
+  faster on large files.
+- ``write_primary()`` and ``update()`` raise ``RecordValidationError`` for IDs
+  containing whitespace or any of ``"#%'(),={}``, for ``ENTRYTYPE`` values and
+  field names with characters that BibTeX loading does not read back, and for
+  field names that differ only in case. Previously, such records were written
+  to files that failed to load or loaded different records.
+- ``write_primary()`` and ``update()`` raise ``SerializationError`` for
+  ``colrev_origin`` items and ``colrev_*_provenance`` entries that contain
+  semicolons, braces, or line breaks, and for provenance entries that are not
+  mappings, instead of splitting items, replacing characters with
+  underscores, or dropping entries. ``=`` in provenance is kept instead of
+  being replaced. Values that are empty after stripping and empty list items
+  are omitted, as loading would omit them.
 - BibTeX loading replaces whitespace in field names with underscores, so
   ``key words`` loads as ``key_words``. ``write_primary()`` and ``update()``
   raise ``RecordValidationError`` for field names containing whitespace.
 
 ### Fixed
 
+- BibTeX writing adds a space after a value that ends with an unpaired
+  backslash, which would otherwise escape the closing brace and corrupt the
+  file. Loading removes the space again.
 - RIS lines without a tag inside a record continue the previous value instead
   of being dropped; ``load()`` and ``loads()`` split ``KW`` values into
   keywords at line breaks.

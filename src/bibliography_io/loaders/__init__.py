@@ -22,8 +22,12 @@ def load_string(
     list_fields: frozenset[str] = frozenset(),
     location: str | Path = "<string>",
     header_only: bool = False,
+    strict: bool = False,
 ) -> list[dict[str, Any]] | dict[str, dict[str, Any]]:
-    """Load text through a format loader, using location for Markdown context."""
+    """Load text through a format loader, using location for Markdown context.
+
+    ``strict`` selects strict BibTeX parsing for primary data.
+    """
     try:
         if format == "bib":
             from .bibtex import load_bibtex
@@ -34,6 +38,7 @@ def load_string(
                 list_fields=list_fields,
                 normalize=False,
                 header_only=header_only,
+                strict=strict,
             )
         elif format == "ris":
             from .ris import load_ris

@@ -423,6 +423,192 @@ def test_primary_dataframe_is_indexed_by_record_id(tmp_path: Path) -> None:
     assert records.loc["first", "title"] == "First"
 
 
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (
+            "@article{a,\n  title={A},\n\n@article{b,\n  title={B},\n}\n",
+            "entry 'a' on line 1 is not closed",
+        ),
+        (
+            "@article{a,\n  title={A}\n@article{b,\n  title={B}}\n",
+            "entry 'a' on line 1 is not closed",
+        ),
+        ("@article{a,\n  title={A},\n", "entry 'a' on line 1 is not closed"),
+        (
+            "@article{a,\n  title={A,\n  year={2020}\n",
+            "field 'title' in BibTeX entry 'a' on line 2 is not closed",
+        ),
+        (
+            "@article{a,\n  title={A},\n  Title={B},\n}\n",
+            "Duplicate field 'title' in BibTeX entry 'a' on line 3",
+        ),
+        ('@article{a,\n  title="A" # "B",\n}\n', "Unexpected text in BibTeX entry 'a'"),
+        ('@string{j = "Journal"}\n', "@string macros are not supported"),
+        (
+            "@article{a,\n}\n  title={Orphan},\n",
+            "Unexpected text outside BibTeX entries on line 3",
+        ),
+    ],
+    ids=[
+        "unclosed-before-next-entry",
+        "unclosed-without-comma",
+        "unclosed-at-end",
+        "unclosed-value",
+        "duplicate-field",
+        "concatenation",
+        "string-macro",
+        "text-outside-entries",
+    ],
+)
+def test_primary_loading_rejects_malformed_bibtex(
+    tmp_path: Path, text: str, message: str
+) -> None:
+    source = tmp_path / "primary.bib"
+    source.write_text(text, encoding="utf-8")
+
+    with pytest.raises(bibio.ParseError, match=message):
+        bibio.loads_primary(text, format="bib")
+    with pytest.raises(bibio.ParseError, match=message):
+        bibio.load_primary(source)
+    with pytest.raises(bibio.ParseError, match=message):
+        bibio.load_primary(source, header_only=True)
+
+
+def test_primary_loading_accepts_comments_and_entry_like_values() -> None:
+    records = bibio.loads_primary(
+        """\
+% Encoding: UTF-8
+@comment{jabref-meta: databaseType:bibtex;}
+@preamble{"\\newcommand{\\noop}[1]{}"}
+@article(one,
+  title = "A {"quoted"} title",
+  year = 2020,
+  note = {See @misc{ghost, title={Ghost}}
+@article{ghost,
+  title={Ghost}}},
+)
+@misc{two}
+""",
+        format="bib",
+    )
+
+    assert records == {
+        "one": {
+            "ID": "one",
+            "ENTRYTYPE": "article",
+            "title": 'A {"quoted"} title',
+            "year": "2020",
+            "note": "See @misc{ghost, title={Ghost}}\n@article{ghost,\n  title={Ghost}}",
+        },
+        "two": {"ID": "two", "ENTRYTYPE": "misc"},
+    }
+
+
+@pytest.mark.parametrize(
+    "record_id", ["a b", "a,b", "a{b", "a}b", 'a"b', "a#b", "a%b", "a'b", "a(b", "a=b"]
+)
+def test_primary_writers_reject_ids_that_bibtex_cannot_load(
+    tmp_path: Path, record_id: str
+) -> None:
+    records = {record_id: {"ID": record_id, "ENTRYTYPE": "article"}}
+    output = tmp_path / "primary.bib"
+
+    with pytest.raises(bibio.RecordValidationError, match="must not contain"):
+        write_primary(records, path=output)
+    with pytest.raises(bibio.RecordValidationError, match="must not contain"):
+        update(output, records)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ({"ENTRYTYPE": "journal-article!"}, "ENTRYTYPE 'journal-article!' must"),
+        ({"ENTRYTYPE": "article", "a=b": "x"}, "field name 'a=b' must"),
+        ({"ENTRYTYPE": "article", "a,b": "x"}, "field name 'a,b' must"),
+        (
+            {"ENTRYTYPE": "article", "Title": "A", "title": "B"},
+            "field names 'Title' and 'title' differ only in case",
+        ),
+    ],
+)
+def test_primary_writers_reject_names_that_bibtex_cannot_load(
+    tmp_path: Path, fields: dict[str, str], message: str
+) -> None:
+    records = {"one": {"ID": "one", **fields}}
+    output = tmp_path / "primary.bib"
+
+    with pytest.raises(bibio.RecordValidationError, match=message):
+        write_primary(records, path=output)
+    with pytest.raises(bibio.RecordValidationError, match=message):
+        update(output, records)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"colrev_origin": ["a.bib/1;b.bib/2"]},
+        {"colrev_masterdata_provenance": {"title": {"source": "db;x", "note": ""}}},
+        {"colrev_masterdata_provenance": {"title": {"source": "{db}", "note": ""}}},
+        {"colrev_masterdata_provenance": {"title": "not a mapping"}},
+    ],
+    ids=["delimiter-in-origin", "semicolon-in-source", "braces-in-source", "entry"],
+)
+def test_primary_writers_reject_structured_values_that_bibtex_cannot_load(
+    tmp_path: Path, fields: dict[str, object]
+) -> None:
+    records = {"one": {"ID": "one", "ENTRYTYPE": "article", **fields}}
+    options = {
+        "mapping_fields": ["colrev_masterdata_provenance"],
+        "list_fields": ["colrev_origin"],
+    }
+    output = tmp_path / "primary.bib"
+
+    with pytest.raises(bibio.SerializationError):
+        write_primary(records, path=output, **options)
+    with pytest.raises(bibio.SerializationError):
+        update(output, records, **options)
+    assert not output.exists()
+
+
+def test_primary_writes_load_in_canonical_form(tmp_path: Path) -> None:
+    records = {
+        "one": {
+            "ID": "one",
+            "ENTRYTYPE": "Article",
+            "Title": "  Padded\r\ntitle  ",
+            "note": "   ",
+            "file": "C:\\papers\\",
+            "colrev_origin": ["b.bib/2 ", "a.bib/1", "b.bib/2", ""],
+            "colrev_masterdata_provenance": {
+                "url": {"source": "https://example.org/?q=1", "note": "z, a"}
+            },
+        }
+    }
+    options = {
+        "mapping_fields": ["colrev_masterdata_provenance"],
+        "list_fields": ["colrev_origin"],
+    }
+    output = tmp_path / "primary.bib"
+
+    write_primary(records, path=output, **options)
+
+    assert bibio.load_primary(output, **options) == {
+        "one": {
+            "ID": "one",
+            "ENTRYTYPE": "article",
+            "title": "Padded\ntitle",
+            "file": "C:\\papers\\",
+            "colrev_origin": ["a.bib/1", "b.bib/2"],
+            "colrev_masterdata_provenance": {
+                "url": {"source": "https://example.org/?q=1", "note": "a,z"}
+            },
+        }
+    }
+
+
 def test_primary_writer_omits_empty_mappings_and_sorts_ids(tmp_path: Path) -> None:
     records = {
         "z-last": {
