@@ -3,6 +3,7 @@
 import importlib
 import sys
 from collections.abc import Callable
+from importlib.metadata import entry_points
 from itertools import count
 from pathlib import Path
 from types import ModuleType
@@ -10,6 +11,13 @@ from types import ModuleType
 import pytest
 
 _DISTRIBUTION_NUMBERS = count(1)
+
+
+@pytest.fixture
+def no_markdown_backend() -> None:
+    """Skip the test if an installed Markdown backend would bypass GROBID."""
+    if entry_points(group="bibliography_io.backends", name="markdown"):
+        pytest.skip("an installed Markdown backend takes precedence over GROBID")
 
 
 @pytest.fixture

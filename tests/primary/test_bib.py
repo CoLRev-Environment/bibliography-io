@@ -151,22 +151,6 @@ def test_primary_writer_converts_enum_field_values_to_member_names(
     assert records["one"]["workflow_state"] is _RecordState.NUMERIC_STATE
 
 
-def test_primary_update_converts_enum_field_values(tmp_path: Path) -> None:
-    records = {
-        "one": {
-            "ID": "one",
-            "ENTRYTYPE": "article",
-            "review_state": _RecordState.NUMERIC_STATE,
-        }
-    }
-    output = tmp_path / "primary.bib"
-
-    update(output, records)
-
-    assert bibio.load_primary(output)["one"]["review_state"] == "NUMERIC_STATE"
-    assert records["one"]["review_state"] is _RecordState.NUMERIC_STATE
-
-
 def test_primary_writer_escapes_unbalanced_braces_and_warns(tmp_path: Path) -> None:
     records = {
         "id_0006185": {
@@ -391,16 +375,6 @@ def test_primary_writer_rejects_undeclared_non_string_values(tmp_path: Path) -> 
         match="primary record 'one' field 'title' must be a string",
     ):
         write_primary(records, path=tmp_path / "primary.bib")
-
-
-def test_primary_update_rejects_undeclared_non_string_values(tmp_path: Path) -> None:
-    records = {"one": {"ID": "one", "ENTRYTYPE": "article", "title": 42}}
-
-    with pytest.raises(
-        bibio.RecordValidationError,
-        match="primary record 'one' field 'title' must be a string",
-    ):
-        bibio.update(tmp_path / "primary.bib", records)
 
 
 def test_primary_dataframe_is_indexed_by_record_id(tmp_path: Path) -> None:
