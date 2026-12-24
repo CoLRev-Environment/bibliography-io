@@ -2,8 +2,7 @@
 
 import pytest
 
-from bibliography_io import ParseError, loads_raw
-from bibliography_io.loaders.txt import normalize_without_source
+from bibliography_io import ParseError, loads, loads_raw
 
 
 def test_txt_parser_preserves_tags_and_repeated_values() -> None:
@@ -24,24 +23,17 @@ def test_txt_parser_preserves_tags_and_repeated_values() -> None:
 
 
 def test_txt_mapping_keeps_its_own_reference_type_semantics() -> None:
-    records = [
-        {
-            "0": "Journal Article",
-            "T": "A title",
-            "8": "2024",
-            "ENTRYTYPE": "article",
-        }
-    ]
+    text = "%0 Journal Article\n%T A title\n%8 2024\n"
 
-    assert normalize_without_source(records) == [
-        {
+    assert loads(text, format="txt") == {
+        "000001": {
             "ID": "000001",
             "ENTRYTYPE": "article",
             "type": "journal_article",
             "title": "A title",
             "date": "2024",
         }
-    ]
+    }
 
 
 @pytest.mark.parametrize(

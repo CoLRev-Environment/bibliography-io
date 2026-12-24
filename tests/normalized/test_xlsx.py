@@ -1,6 +1,7 @@
 """Tests for normalized Excel loading."""
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -76,7 +77,7 @@ def test_load_xlsx_keeps_integers_in_columns_with_blank_cells(
 
 
 def test_xlsx_source_normalization_uses_parsed_rows(
-    monkeypatch: pytest.MonkeyPatch,
+    register_entry_point: Callable[[str, str, object], None],
 ) -> None:
     pytest.importorskip("pandas")
     calls: list[tuple[str, str | None, int]] = []
@@ -125,19 +126,7 @@ def test_xlsx_source_normalization_uses_parsed_rows(
                 for index, record in enumerate(records, start=1)
             }
 
-    class EntryPoint:
-        @staticmethod
-        def load() -> type[SearchSource]:
-            return SearchSource
-
-    class EntryPoints:
-        @staticmethod
-        def select(*, group: str, name: str) -> list[EntryPoint]:
-            assert group == "colrev"
-            assert name == "search_source"
-            return [EntryPoint()]
-
-    monkeypatch.setattr(bibio, "entry_points", lambda: EntryPoints())
+    register_entry_point("colrev", "search_source", SearchSource)
 
     records = load(
         ORIGINAL_DUPLICATE_FIXTURE,
@@ -157,7 +146,7 @@ def test_xlsx_source_normalization_uses_parsed_rows(
 
 
 def test_xlsx_file_hook_failure_cleans_up_temporary_output(
-    monkeypatch: pytest.MonkeyPatch,
+    register_entry_point: Callable[[str, str, object], None],
 ) -> None:
     partial_paths: list[Path] = []
 
@@ -178,19 +167,7 @@ def test_xlsx_file_hook_failure_cleans_up_temporary_output(
             partial_paths.append(partial_path)
             raise RuntimeError("preprocessing failed")
 
-    class EntryPoint:
-        @staticmethod
-        def load() -> type[SearchSource]:
-            return SearchSource
-
-    class EntryPoints:
-        @staticmethod
-        def select(*, group: str, name: str) -> list[EntryPoint]:
-            assert group == "colrev"
-            assert name == "search_source"
-            return [EntryPoint()]
-
-    monkeypatch.setattr(bibio, "entry_points", lambda: EntryPoints())
+    register_entry_point("colrev", "search_source", SearchSource)
 
     with pytest.raises(bibio.BackendExecutionError, match="preprocess xlsx file"):
         load(ORIGINAL_DUPLICATE_FIXTURE, source="colrev.test_xlsx")

@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 
 from bibliography_io import load, loads
-from bibliography_io.loaders.ris import load_ris
 
 DATA = Path(__file__).parents[1] / "data" / "ris"
 
@@ -249,7 +248,7 @@ def test_ris_type_tag_normalizes_to_bibtex_entry_type() -> None:
             "title": "Conference paper",
         }
     }
-    assert load_ris("TY  - CONF\nTI  - Conference paper\nER  -", normalize=True) == {
+    assert loads("TY  - CONF\nTI  - Conference paper\nER  -", format="ris") == {
         "000001": {
             "ENTRYTYPE": "inproceedings",
             "ID": "000001",

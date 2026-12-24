@@ -7,13 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from bibliography_io import load_raw, loads, loads_raw, resolve_crossref, to_string
-from bibliography_io import update, write, write_string
+from bibliography_io import fix_bib_file, load_raw, loads, loads_raw, resolve_crossref
+from bibliography_io import to_string, update, write
 from bibliography_io.exceptions import ParseError
 from bibliography_io.exceptions import RecordValidationError
 from bibliography_io.exceptions import SerializationError
 from bibliography_io.exceptions import UnsupportedFormatError
-from bibliography_io.loaders.bibtex import run_fix_bib_file
 
 DATA = Path(__file__).parents[1] / "data" / "bib"
 ORIGINAL_DUPLICATE_FIXTURE = DATA / "load.bib"
@@ -515,13 +514,11 @@ def test_bibtex_writer_can_preserve_all_field_input_order() -> None:
     }
 
     text = to_string(records, format="bib", sort_fields=False)
-    dispatched_text = write_string(records, "bib", sort_fields=False)
 
     actual_order = [
         line.split(" = ", 1)[0].strip() for line in text.splitlines() if " = " in line
     ]
     assert actual_order == ["custom_z", "title", "custom_a", "doi"]
-    assert dispatched_text == text
 
 
 def test_bibtex_writer_custom_order_and_sort_opt_out() -> None:
@@ -968,7 +965,7 @@ def test_fix_bib_file_repairs_citation_keys_and_field_names(
         encoding="utf-8",
     )
 
-    run_fix_bib_file(path, logger=logging.getLogger(__name__))
+    fix_bib_file(path, logger=logging.getLogger(__name__))
 
     repaired = path.read_text(encoding="utf-8")
     assert "@article{first_key," in repaired
@@ -1002,7 +999,7 @@ def test_fix_bib_file_adds_alphabetic_suffix_to_duplicate_ids(
         encoding="utf-8",
     )
 
-    run_fix_bib_file(path, logger=logging.getLogger(__name__))
+    fix_bib_file(path, logger=logging.getLogger(__name__))
 
     repaired = path.read_text(encoding="utf-8")
     assert [
@@ -1024,6 +1021,6 @@ def test_fix_bib_file_leaves_short_files_unchanged(
     path = tmp_path / "short.bib"
     path.write_text(contents, encoding="utf-8")
 
-    run_fix_bib_file(path, logger=logging.getLogger(__name__))
+    fix_bib_file(path, logger=logging.getLogger(__name__))
 
     assert path.read_text(encoding="utf-8") == contents

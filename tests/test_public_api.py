@@ -4,6 +4,7 @@ import json
 import logging
 import subprocess
 import sys
+from collections.abc import Callable
 from inspect import Parameter, signature
 from pathlib import Path
 
@@ -14,29 +15,45 @@ from bibliography_io import fix_bib_file, load_raw, write
 
 
 def test_strict_public_api_is_exposed() -> None:
-    assert callable(bibio.loads_raw)
-    assert callable(bibio.loads)
-    assert callable(bibio.to_string)
-    assert callable(load_raw)
-    assert callable(write)
-    assert callable(bibio.load_primary)
-    assert callable(bibio.loads_primary)
-    assert callable(bibio.load_df)
-    assert callable(bibio.load_primary_df)
-    assert callable(bibio.get_nr_records)
-    assert callable(fix_bib_file)
-    assert "fix_bib_file" in bibio.__all__
-    assert signature(fix_bib_file).parameters["logger"].kind is Parameter.KEYWORD_ONLY
-    assert signature(fix_bib_file).parameters["logger"].default is None
+    assert set(bibio.__all__) == {
+        "BackendExecutionError",
+        "BibliographyIOError",
+        "DuplicateRecordIDError",
+        "MissingRecordIDError",
+        "OptionalBackendUnavailableError",
+        "ParseError",
+        "RecordValidationError",
+        "SerializationError",
+        "UnsupportedFormatError",
+        "UnsupportedPrimaryFormatError",
+        "fix_bib_file",
+        "get_nr_records",
+        "load",
+        "load_df",
+        "load_primary",
+        "load_primary_df",
+        "load_raw",
+        "loads",
+        "loads_primary",
+        "loads_raw",
+        "resolve_crossref",
+        "to_string",
+        "update",
+        "write",
+        "write_primary",
+    }
+    assert all(callable(getattr(bibio, name)) for name in bibio.__all__)
+    for function in (fix_bib_file, bibio.resolve_crossref):
+        assert signature(function).parameters["logger"].kind is Parameter.KEYWORD_ONLY
+        assert signature(function).parameters["logger"].default is None
     assert "normalize" not in signature(bibio.load_raw).parameters
     assert "normalize" not in signature(bibio.loads_raw).parameters
     assert "normalize" not in signature(bibio.load).parameters
     assert "format" in signature(bibio.load).parameters
     assert "format" in signature(bibio.load_df).parameters
-    assert not hasattr(bibio, "load_raw_df")
 
 
-def test_package_import_does_not_require_optional_dependencies() -> None:
+def test_package_import_does_not_load_optional_backends() -> None:
     source_path = Path(__file__).parents[1] / "src"
     script = """
 import sys
@@ -49,13 +66,16 @@ records = bibliography_io.loads_raw(
 }''', format="bib"
 )
 assert records[0]["title"] == "Standalone"
+loaded = {"grobid_tei", "openpyxl", "pandas", "xlrd", "yaml"} & set(sys.modules)
+assert not loaded, sorted(loaded)
 """
-    subprocess.run(
-        [sys.executable, "-S", "-c", script, str(source_path)],
-        check=True,
+    result = subprocess.run(
+        [sys.executable, "-c", script, str(source_path)],
         capture_output=True,
         text=True,
     )
+
+    assert result.returncode == 0, result.stderr
 
 
 def test_raw_and_generic_load_contracts(tmp_path: Path) -> None:
@@ -129,7 +149,7 @@ def test_generic_normalized_loaders_reject_duplicate_ids(tmp_path: Path) -> None
     ],
 )
 def test_source_normalized_loaders_require_unique_ids(
-    monkeypatch: pytest.MonkeyPatch,
+    register_entry_point: Callable[[str, str, object], None],
     normalized: dict[str, dict[str, object]],
     error: type[Exception],
 ) -> None:
@@ -146,21 +166,7 @@ def test_source_normalized_loaders_require_unique_ids(
         ) -> dict[str, dict[str, object]]:
             return normalized
 
-    class Point:
-        name = "search_source"
-
-        @staticmethod
-        def load() -> type[Plugin]:
-            return Plugin
-
-    class Points:
-        @staticmethod
-        def select(*, group: str, name: str) -> list[Point]:
-            assert group == "colrev"
-            assert name == "search_source"
-            return [Point()]
-
-    monkeypatch.setattr(bibio, "entry_points", lambda: Points())
+    register_entry_point("colrev", "search_source", Plugin)
 
     with pytest.raises(error):
         bibio.loads(
@@ -214,37 +220,43 @@ def test_load_df_forwards_format_override(tmp_path: Path) -> None:
     assert records.loc["000001", "title"] == "A title"
 
 
-def test_load_df_delegates_to_load_with_source_options(
-    monkeypatch: pytest.MonkeyPatch,
+def test_load_df_applies_source_options(
+    tmp_path: Path, register_entry_point: Callable[[str, str, object], None]
 ) -> None:
     pytest.importorskip("pandas")
-    calls: list[tuple[str | None, str | None, str | None]] = []
+    calls: list[tuple[str, str | None]] = []
 
-    def fake_load(
-        path: str | Path,
-        *,
-        source: str | None,
-        source_version: str | None,
-        format: str | None,
-    ) -> dict[str, dict[str, object]]:
-        calls.append((source, source_version, format))
-        return {"one": {"ID": "one", "title": "Title"}}
+    class Plugin:
+        endpoint = "colrev.provider_x"
 
-    monkeypatch.setattr(bibio, "load", fake_load)
+        @classmethod
+        def normalize(
+            cls,
+            records: list[dict[str, object]],
+            *,
+            format: str,
+            source_version: str | None,
+        ) -> dict[str, dict[str, object]]:
+            calls.append((format, source_version))
+            return {"one": {"ID": "one", "title": records[0]["TI"]}}
+
+    register_entry_point("colrev", "search_source", Plugin)
+    source = tmp_path / "references.data"
+    source.write_text("TY  - JOUR\nTI  - Title\nER  -", encoding="utf-8")
 
     records = bibio.load_df(
-        "references.data",
-        source="colrev.crossref",
+        source,
+        source="colrev.provider_x",
         source_version="2026",
         format="ris",
     )
 
-    assert calls == [("colrev.crossref", "2026", "ris")]
+    assert calls == [("ris", "2026")]
     assert records.loc["one", "title"] == "Title"
 
 
 def test_source_plugin_load_pipeline(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, register_entry_point: Callable[[str, str, object], None]
 ) -> None:
     source = tmp_path / "records.ris"
     source.write_text("TY  - JOUR\nTI  - A title\nER  -", encoding="utf-8")
@@ -280,21 +292,7 @@ def test_source_plugin_load_pipeline(
             }
             return {"provider-id": record}
 
-    class Point:
-        name = "search_source"
-
-        @staticmethod
-        def load() -> type[Plugin]:
-            return Plugin
-
-    class Points:
-        @staticmethod
-        def select(*, group: str, name: str) -> list[Point]:
-            assert group == "colrev"
-            assert name == "search_source"
-            return [Point()]
-
-    monkeypatch.setattr(bibio, "entry_points", lambda: Points())
+    register_entry_point("colrev", "search_source", Plugin)
 
     records = bibio.load(source, source="colrev.provider_x", source_version="2026")
 
@@ -324,9 +322,7 @@ def test_source_plugin_load_pipeline(
     ]
 
 
-def test_missing_source_plugin_raises_optional_backend_error(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_missing_source_plugin_raises_optional_backend_error(tmp_path: Path) -> None:
     source = tmp_path / "records.bib"
     source.write_text(
         """\
@@ -336,15 +332,6 @@ def test_missing_source_plugin_raises_optional_backend_error(
         encoding="utf-8",
     )
 
-    class Points:
-        @staticmethod
-        def select(*, group: str, name: str) -> list[object]:
-            assert group == "colrev"
-            assert name == "search_source"
-            return []
-
-    monkeypatch.setattr(bibio, "entry_points", lambda: Points())
-
     with pytest.raises(
         bibio.OptionalBackendUnavailableError, match="colrev.provider_x"
     ):
@@ -352,7 +339,7 @@ def test_missing_source_plugin_raises_optional_backend_error(
 
 
 def test_duplicate_source_endpoints_raise_backend_error(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, register_entry_point: Callable[[str, str, object], None]
 ) -> None:
     source = tmp_path / "records.bib"
     source.write_text(
@@ -366,89 +353,41 @@ def test_duplicate_source_endpoints_raise_backend_error(
     class Plugin:
         endpoint = "colrev.provider_x"
 
-    class Point:
-        name = "search_source"
-
-        @staticmethod
-        def load() -> type[Plugin]:
-            return Plugin
-
-    class Points:
-        @staticmethod
-        def select(*, group: str, name: str) -> list[Point]:
-            assert group == "colrev"
-            assert name == "search_source"
-            return [Point(), Point()]
-
-    monkeypatch.setattr(bibio, "entry_points", lambda: Points())
+    register_entry_point("colrev", "search_source", Plugin)
+    register_entry_point("colrev", "search_source", Plugin)
 
     with pytest.raises(bibio.BackendExecutionError, match="Multiple CoLRev"):
         bibio.load(source, source="colrev.provider_x")
 
 
-def test_dataframe_apis_report_missing_optional_extra() -> None:
-    source_path = Path(__file__).parents[1] / "src"
-    script = """
-import sys
-import tempfile
-sys.path.insert(0, sys.argv[1])
-from pathlib import Path
-import bibliography_io
-from bibliography_io.exceptions import OptionalBackendUnavailableError
-with tempfile.TemporaryDirectory() as directory:
-    source = Path(directory) / "records.bib"
+def test_dataframe_apis_report_missing_optional_extra(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(sys.modules, "pandas", None)
+    source = tmp_path / "records.bib"
     source.write_text(
-        '''\
+        """\
 @article{one,
   title={One},
-}''',
+}""",
         encoding="utf-8",
     )
-    for loader in (
-        bibliography_io.load_df,
-        bibliography_io.load_primary_df,
-    ):
-        try:
+
+    for loader in (bibio.load_df, bibio.load_primary_df):
+        with pytest.raises(bibio.OptionalBackendUnavailableError, match=r"\[excel\]"):
             loader(source)
-        except OptionalBackendUnavailableError as exc:
-            assert "[excel]" in str(exc)
-        else:
-            raise AssertionError("pandas extra should be required")
-"""
-    subprocess.run(
-        [sys.executable, "-S", "-c", script, str(source_path)],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
 
 
-def test_excel_write_reports_missing_optional_extra() -> None:
-    source_path = Path(__file__).parents[1] / "src"
-    script = """
-import sys
-import tempfile
-sys.path.insert(0, sys.argv[1])
-from pathlib import Path
-from bibliography_io import write
-from bibliography_io.exceptions import OptionalBackendUnavailableError
-with tempfile.TemporaryDirectory() as directory:
-    try:
+def test_excel_write_reports_missing_optional_extra(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(sys.modules, "pandas", None)
+
+    with pytest.raises(bibio.OptionalBackendUnavailableError, match=r"\[excel\]"):
         write(
             {"one": {"ID": "one", "ENTRYTYPE": "article"}},
-            path=Path(directory) / "out.xlsx",
+            path=tmp_path / "out.xlsx",
         )
-    except OptionalBackendUnavailableError as exc:
-        assert "[excel]" in str(exc)
-    else:
-        raise AssertionError("Excel extra should be required")
-"""
-    subprocess.run(
-        [sys.executable, "-S", "-c", script, str(source_path)],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
 
 
 @pytest.mark.parametrize("as_string", [False, True])
@@ -497,7 +436,6 @@ def test_serializers_sort_list_records_by_id_by_default(tmp_path: Path) -> None:
     original = [record.copy() for record in records]
 
     text = bibio.to_string(records, format="bib")
-    string_output = bibio.write_string(records, "bib")
     output = tmp_path / "sorted.bib"
     write(records, path=output)
 
@@ -505,9 +443,6 @@ def test_serializers_sort_list_records_by_id_by_default(tmp_path: Path) -> None:
         "a-first",
         "z-last",
     ]
-    assert [
-        record["ID"] for record in bibio.loads_raw(string_output, format="bib")
-    ] == ["a-first", "z-last"]
     assert [record["ID"] for record in load_raw(output)] == ["a-first", "z-last"]
     assert records == original
 
@@ -519,7 +454,6 @@ def test_serializers_can_preserve_list_input_order(tmp_path: Path) -> None:
     ]
 
     text = bibio.to_string(records, format="bib", sort_by_id=False)
-    string_output = bibio.write_string(records, "bib", sort_by_id=False)
     output = tmp_path / "input-order.bib"
     write(records, path=output, sort_by_id=False)
 
@@ -527,9 +461,6 @@ def test_serializers_can_preserve_list_input_order(tmp_path: Path) -> None:
         "z-last",
         "a-first",
     ]
-    assert [
-        record["ID"] for record in bibio.loads_raw(string_output, format="bib")
-    ] == ["z-last", "a-first"]
     assert [record["ID"] for record in load_raw(output)] == ["z-last", "a-first"]
 
 
@@ -543,7 +474,6 @@ def test_mapping_input_always_preserves_insertion_order(
     }
 
     text = bibio.to_string(records, format="bib", sort_by_id=sort_by_id)
-    string_output = bibio.write_string(records, "bib", sort_by_id=sort_by_id)
     output = tmp_path / f"mapping-{sort_by_id}.bib"
     write(records, path=output, sort_by_id=sort_by_id)
 
@@ -551,9 +481,6 @@ def test_mapping_input_always_preserves_insertion_order(
     assert [record["ID"] for record in bibio.loads_raw(text, format="bib")] == (
         expected_ids
     )
-    assert [
-        record["ID"] for record in bibio.loads_raw(string_output, format="bib")
-    ] == expected_ids
     assert [record["ID"] for record in load_raw(output)] == expected_ids
 
 
@@ -575,9 +502,5 @@ def test_write_requires_keyword_path(tmp_path: Path) -> None:
     write(records, path=output)
     assert output.is_file()
 
-    try:
+    with pytest.raises(TypeError):
         write(records, output)
-    except TypeError:
-        pass
-    else:
-        raise AssertionError("write must reject a positional path")

@@ -61,7 +61,6 @@ def test_csl_json_maps_common_fields_and_preserves_extra_fields_in_custom() -> N
 
     text = bibio.to_string(records, format="json", json_flavor="csl")
     output = json.loads(text)
-    assert json.loads(bibio.write_string(records, "json", json_flavor="csl")) == output
 
     assert output == [
         {

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import builtins
 import json
 import sys
+from collections.abc import Callable
+from importlib.metadata import entry_points
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
@@ -18,7 +19,8 @@ DATA = Path(__file__).parents[1] / "data" / "md"
 def test_markdown_reference_fixture_requires_optional_backend(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _block_optional_markdown_dependencies(monkeypatch)
+    _skip_if_markdown_backend_is_installed()
+    monkeypatch.setitem(sys.modules, "grobid_tei", None)
     from bibliography_io import exceptions
 
     with pytest.raises(
@@ -30,24 +32,14 @@ def test_markdown_reference_fixture_requires_optional_backend(
 def test_markdown_string_requires_optional_backend(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _block_optional_markdown_dependencies(monkeypatch)
+    _skip_if_markdown_backend_is_installed()
+    monkeypatch.setitem(sys.modules, "grobid_tei", None)
     from bibliography_io import exceptions
 
     with pytest.raises(
         exceptions.OptionalBackendUnavailableError, match=r"\[markdown\]"
     ):
         loads_raw("A citation", format="md")
-
-
-def _block_optional_markdown_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
-    original_import = builtins.__import__
-
-    def optional_import(name: str, *args: object, **kwargs: object) -> object:
-        if name == "grobid_tei" or name.startswith("grobid_tei."):
-            raise ModuleNotFoundError("No module named 'grobid_tei'", name="grobid_tei")
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, "__import__", optional_import)
 
 
 def _install_fake_grobid(
@@ -85,24 +77,16 @@ def _install_fake_grobid(
     monkeypatch.setitem(sys.modules, "grobid_tei", module)
 
 
-def _disable_registered_markdown_backends(monkeypatch: pytest.MonkeyPatch) -> None:
-    from bibliography_io.loaders import markdown
-
-    class EmptyEntryPoints:
-        @staticmethod
-        def select(*, group: str, name: str) -> list[object]:
-            assert group == "bibliography_io.backends"
-            assert name == "markdown"
-            return []
-
-    monkeypatch.setattr(markdown, "entry_points", EmptyEntryPoints)
+def _skip_if_markdown_backend_is_installed() -> None:
+    if entry_points(group="bibliography_io.backends", name="markdown"):
+        pytest.skip("an installed Markdown backend takes precedence over GROBID")
 
 
 def test_markdown_fixture_matches_expected_records(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     grobid_tei = pytest.importorskip("grobid_tei")
-    _disable_registered_markdown_backends(monkeypatch)
+    _skip_if_markdown_backend_is_installed()
     # load_grobid_tei.xml is GROBID 0.9.0's response for load.md; only the
     # service call is replaced, the TEI is parsed by the real grobid_tei package.
     tei_xml = (DATA / "load_grobid_tei.xml").read_bytes()
@@ -130,11 +114,8 @@ def test_markdown_fixture_matches_expected_records(
 
 
 def test_markdown_loader_uses_registered_backend(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, register_entry_point: Callable[[str, str, object], None]
 ) -> None:
-    from bibliography_io import loads_raw
-    from bibliography_io.loaders import markdown
-
     locations: list[str | Path] = []
 
     class FakeBackend:
@@ -144,19 +125,7 @@ def test_markdown_loader_uses_registered_backend(
             locations.append(source)
             return [{"ID": "1", "ENTRYTYPE": "article", "title": "Parsed"}]
 
-    class FakeEntryPoint:
-        @staticmethod
-        def load() -> type[FakeBackend]:
-            return FakeBackend
-
-    class FakeEntryPoints:
-        @staticmethod
-        def select(*, group: str, name: str) -> list[FakeEntryPoint]:
-            assert group == "bibliography_io.backends"
-            assert name == "markdown"
-            return [FakeEntryPoint()]
-
-    monkeypatch.setattr(markdown, "entry_points", FakeEntryPoints)
+    register_entry_point("bibliography_io.backends", "markdown", FakeBackend)
 
     assert loads_raw("A citation", format="md") == [
         {"ID": "1", "ENTRYTYPE": "article", "title": "Parsed"}
@@ -180,7 +149,7 @@ def test_markdown_loader_uses_grobid_tei(
     environment_url: str | None,
     expected_url: str,
 ) -> None:
-    _disable_registered_markdown_backends(monkeypatch)
+    _skip_if_markdown_backend_is_installed()
     if environment_url is None:
         monkeypatch.delenv("BIBLIOGRAPHY_IO_GROBID_URL", raising=False)
     else:
@@ -233,15 +202,8 @@ def test_markdown_loader_uses_grobid_tei(
 def test_markdown_loader_works_without_colrev_and_does_not_manage_grobid(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    original_import = builtins.__import__
-
-    def import_without_colrev(name: str, *args: object, **kwargs: object) -> object:
-        if name == "colrev" or name.startswith("colrev."):
-            raise ModuleNotFoundError("No module named 'colrev'", name="colrev")
-        return original_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, "__import__", import_without_colrev)
-    _disable_registered_markdown_backends(monkeypatch)
+    monkeypatch.setitem(sys.modules, "colrev", None)
+    _skip_if_markdown_backend_is_installed()
     monkeypatch.setenv("BIBLIOGRAPHY_IO_GROBID_URL", "http://caller.example:8070")
 
     calls: dict[str, object] = {}
@@ -251,10 +213,7 @@ def test_markdown_loader_works_without_colrev_and_does_not_manage_grobid(
         references=[SimpleNamespace(fields={"entrytype": "misc", "title": "Parsed"})],
     )
 
-    from bibliography_io import loads_raw
-    from bibliography_io.loaders.markdown import load_markdown
-
-    assert load_markdown("A citation", location="<string>", normalize=False) == [
+    assert loads_raw("A citation", format="md") == [
         {"ID": "000001", "ENTRYTYPE": "misc", "title": "Parsed"}
     ]
     assert calls["service_url"] == "http://caller.example:8070"
@@ -268,7 +227,7 @@ def test_markdown_grobid_failure_is_wrapped(
 ) -> None:
     from bibliography_io import exceptions
 
-    _disable_registered_markdown_backends(monkeypatch)
+    _skip_if_markdown_backend_is_installed()
     _install_fake_grobid(
         monkeypatch,
         calls={},

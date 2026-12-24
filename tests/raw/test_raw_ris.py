@@ -6,11 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from bibliography_io import load_raw
-from bibliography_io import loads_raw
-from bibliography_io import write
-from bibliography_io.loaders.ris import load_ris
-from bibliography_io.writers.ris import write_ris
+from bibliography_io import load_raw, loads_raw, to_string, write
 
 
 DATA = Path(__file__).parents[1] / "data" / "ris"
@@ -76,7 +72,7 @@ def test_ris_equivalent_tags_are_preserved_in_raw_mode() -> None:
 
 
 def test_load_ris_type_tag_raw_mode() -> None:
-    assert load_ris("TY  - CONF\nTI  - Conference paper\nER  -", normalize=False) == [
+    assert loads_raw("TY  - CONF\nTI  - Conference paper\nER  -", format="ris") == [
         {"TY": "CONF", "TI": "Conference paper"}
     ]
 
@@ -118,7 +114,7 @@ def test_ris_writer_uses_legacy_order_and_field_mappings() -> None:
     }
 
     with pytest.warns(UserWarning, match="unsupported RIS field 'publisher'"):
-        text = write_ris(records)
+        text = to_string(records, format="ris")
 
     assert text == (
         "TY  - THES\nTI  - First\nID  - a-record\nER  -\n\n"
@@ -136,7 +132,7 @@ def test_ris_writer_writes_software_and_dataset_types() -> None:
         "tool": {"ID": "tool", "ENTRYTYPE": "software", "title": "Tool"},
     }
 
-    assert write_ris(records) == (
+    assert to_string(records, format="ris") == (
         "TY  - DATA\nTI  - Data\nID  - data\nER  -\n\n"
         "TY  - COMP\nTI  - Tool\nID  - tool\nER  -"
     )
@@ -154,7 +150,7 @@ def test_ris_writer_warns_for_each_skipped_field_in_each_record() -> None:
     }
 
     with pytest.warns(UserWarning) as captured:
-        write_ris(records)
+        to_string(records, format="ris")
 
     assert len(captured) == 3
     assert [str(warning.message) for warning in captured] == [

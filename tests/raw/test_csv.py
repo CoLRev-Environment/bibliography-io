@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from bibliography_io import load_raw, loads_raw, to_string, write
-from bibliography_io.writers.csv import write_csv
 
 
 DATA = Path(__file__).parents[1] / "data" / "csv"
@@ -84,7 +83,7 @@ def test_csv_table_writer_uses_legacy_columns_and_sorts_rows() -> None:
         },
     }
 
-    rows = list(csv.reader(StringIO(write_csv(records))))
+    rows = list(csv.reader(StringIO(to_string(records, format="csv"))))
 
     assert rows == [
         ["ID", "ENTRYTYPE", "title", "z_extra"],
@@ -112,7 +111,11 @@ def test_csv_writer_can_preserve_input_field_and_record_order() -> None:
     }
 
     rows = list(
-        csv.reader(StringIO(write_csv(records, sort_fields=False, sort_by_id=False)))
+        csv.reader(
+            StringIO(
+                to_string(records, format="csv", sort_fields=False, sort_by_id=False)
+            )
+        )
     )
 
     assert rows == [
