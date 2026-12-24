@@ -73,6 +73,67 @@ def test_update_appends_records_missing_from_file(tmp_path: Path) -> None:
     assert "@article{new," in content
 
 
+def _article(record_id: str, title: str) -> dict[str, str]:
+    return {"ID": record_id, "ENTRYTYPE": "article", "title": title}
+
+
+def _entry(record_id: str, title: str) -> bytes:
+    return f"@article{{{record_id},\n   title{' ' * 25}= {{{title}}},\n}}".encode()
+
+
+def test_update_inserts_records_in_id_order_and_keeps_bytes_around_entries(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "records.bib"
+    path.write_bytes(
+        b"% header\n\n"
+        b"@article{b,\n  title = {B},\n}\n\n\n"
+        b"@article{d,\n  title = {D},\n}\n"
+    )
+
+    update(
+        path,
+        {
+            "e": _article("e", "E"),
+            "b": _article("b", "Changed"),
+            "c": _article("c", "C"),
+            "a": _article("a", "A"),
+        },
+    )
+
+    assert path.read_bytes() == (
+        b"% header\n\n"
+        + _entry("a", "A")
+        + b"\n\n"
+        + _entry("b", "Changed")
+        + b"\n\n\n"
+        + _entry("c", "C")
+        + b"\n\n"
+        + b"@article{d,\n  title = {D},\n}"
+        + b"\n\n"
+        + _entry("e", "E")
+        + b"\n"
+    )
+
+
+def test_update_leaves_files_as_write_primary_writes_them(tmp_path: Path) -> None:
+    existing = {"b": _article("b", "B"), "d": _article("d", "D")}
+    changes = {
+        "a": _article("a", "A"),
+        "b": _article("b", "Changed"),
+        "c": _article("c", "C"),
+        "e": _article("e", "E"),
+    }
+    updated = tmp_path / "updated.bib"
+    expected = tmp_path / "expected.bib"
+    bibio.write_primary(existing, path=updated)
+
+    update(updated, changes)
+    bibio.write_primary({**existing, **changes}, path=expected)
+
+    assert updated.read_bytes() == expected.read_bytes()
+
+
 def test_update_handles_shorter_replacement(tmp_path: Path) -> None:
     path = tmp_path / "records.bib"
     path.write_text(

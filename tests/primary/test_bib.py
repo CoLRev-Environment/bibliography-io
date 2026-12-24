@@ -610,7 +610,7 @@ def test_primary_writers_write_canonical_form(tmp_path: Path) -> None:
     update(updated, records, **options)
 
     assert written.read_bytes() == expected
-    assert updated.read_bytes() == expected + b"\n"
+    assert updated.read_bytes() == expected
 
 
 def test_primary_writer_omits_empty_mappings_and_sorts_ids(tmp_path: Path) -> None:

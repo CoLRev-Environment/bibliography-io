@@ -61,6 +61,9 @@ stripping are omitted, unbalanced braces are escaped with a backslash
 ``colrev_origin`` items are sorted and deduplicated, and provenance notes are
 sorted. Records in canonical form load unchanged, and writing loaded records
 again reproduces the file, so saving unchanged records does not change it.
+``update()`` replaces entries in place and inserts new records before the first
+entry with a greater ID, so it leaves a file written by ``write_primary()`` as
+``write_primary()`` would write the updated records.
 
 The legacy ``write(..., primary=True)`` option is deprecated and emits
 ``FutureWarning``; use ``write_primary()`` instead. For BibTeX output options,

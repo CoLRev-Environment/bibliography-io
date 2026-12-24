@@ -40,7 +40,9 @@
   enum values as member names, sorted and deduplicated `colrev_origin` items,
   and sorted provenance notes. Records in canonical form must load unchanged,
   and writing loaded records again must reproduce the file byte for byte, also
-  after the first write of records that were not in canonical form.
+  after the first write of records that were not in canonical form. `update()`
+  must leave a file written by `write_primary()` as `write_primary()` would
+  write the updated records.
 - Raw data does not round-trip. `load()` and `loads()` normalize field names
   and values, and `load_raw()` and `loads_raw()` parse source syntax into
   parser-level records (for example, lowercasing BibTeX field names). Writing

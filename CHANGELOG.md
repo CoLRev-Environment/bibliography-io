@@ -116,6 +116,13 @@ Notable changes to bibliography-io are documented here.
   without surrounding whitespace. Previously, they wrote these as given and
   ``load_primary()`` converted them, so saving the loaded records again
   changed the file.
+- ``update()`` inserts records that are not in the file before the first
+  entry with a greater ID instead of appending them, keeps the blank line
+  after a replaced entry, and separates new entries with a blank line without
+  adding a trailing newline. A file written by ``write_primary()`` thus
+  becomes the file that ``write_primary()`` would write for the updated
+  records. Previously, the next ``write_primary()`` call moved appended
+  records and restored the blank lines.
 - BibTeX loading replaces whitespace in field names with underscores, so
   ``key words`` loads as ``key_words``. ``write_primary()`` and ``update()``
   raise ``RecordValidationError`` for field names containing whitespace.

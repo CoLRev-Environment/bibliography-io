@@ -203,3 +203,37 @@ def test_writing_loaded_records_reproduces_the_file(seed: int, tmp_path: Path) -
     assert load_primary(updated, **OPTIONS) == loaded
     assert rewritten.read_bytes() == written.read_bytes()
     assert reupdated.read_bytes() == updated.read_bytes()
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_update_leaves_files_as_write_primary_writes_them(
+    seed: int, tmp_path: Path
+) -> None:
+    rng = random.Random(seed)
+    # update() finds entries by scanning lines, so no line of a value may
+    # start with "@".
+    records = {
+        record_id: {
+            field: value.replace("@", "at")
+            if field not in {"ID", "ENTRYTYPE"} and isinstance(value, str)
+            else value
+            for field, value in record.items()
+        }
+        for record_id, record in _records(rng, canonical=True).items()
+    }
+    existing = {
+        record_id: record for record_id, record in records.items() if rng.random() < 0.5
+    }
+    changes = {
+        record_id: record if record_id not in existing else {**record, "note": "New"}
+        for record_id, record in records.items()
+        if record_id not in existing or rng.random() < 0.5
+    }
+    updated = tmp_path / "updated.bib"
+    expected = tmp_path / "expected.bib"
+    write_primary(existing, path=updated, **OPTIONS)
+
+    update(updated, changes, **OPTIONS)
+    write_primary({**existing, **changes}, path=expected, **OPTIONS)
+
+    assert updated.read_bytes() == expected.read_bytes()

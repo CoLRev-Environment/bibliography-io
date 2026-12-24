@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 import warnings
+from collections import deque
 from collections.abc import Iterable, Mapping
 from enum import Enum
 from importlib.metadata import entry_points
@@ -1222,10 +1223,14 @@ def update(
     field_order: Any = None,
     sort_fields: bool = True,
 ) -> None:
-    """Update primary BibTeX records in place, appending records not present.
+    """Update primary BibTeX records in place, inserting records not present.
 
-    Existing entries with IDs in ``records`` are replaced; entries with other
-    IDs are left untouched. Records are supplied as an ID-keyed mapping. This
+    Existing entries with IDs in ``records`` are replaced, keeping the blank
+    lines after them; entries with other IDs are left untouched. Records not in
+    the file are inserted before the first entry with a greater ID, separated
+    by blank lines. A file written by :func:`write_primary` therefore becomes
+    the file that :func:`write_primary` would write for the updated records.
+    Records are supplied as an ID-keyed mapping. This
     byte-scanning update assumes entry headers are on their own lines and that
     field text does not contain ``@`` at the start of a line. IDs must be
     unique, ``ENTRYTYPE`` values must be non-empty strings, and values outside declared
@@ -1272,60 +1277,70 @@ def update(
             for record_id, record in normalized.items()
         }
     serialized = {
-        record_id: (
-            write_bibtex(
-                {record_id: record},
-                mapping_fields=mappings,
-                list_fields=lists,
-                field_order=ordered_fields,
-                sort_fields=sort_fields,
-                strict=True,
-            )
-            + "\n"
+        record_id: write_bibtex(
+            {record_id: record},
+            mapping_fields=mappings,
+            list_fields=lists,
+            field_order=ordered_fields,
+            sort_fields=sort_fields,
+            strict=True,
         ).encode("utf-8")
-        for record_id, record in sorted(normalized.items())
+        for record_id, record in normalized.items()
     }
 
     destination = Path(path)
-    if destination.is_file():
-        content = destination.read_bytes()
-        starts: list[tuple[int, str]] = []
-        offset = 0
-        for line in content.splitlines(keepends=True):
-            if b"@" in line[:3]:
-                opening = line.find(b"{")
-                comma = line.find(b",", opening + 1)
-                if opening < 0 or comma < 0:
-                    raise RecordValidationError("invalid BibTeX entry header")
-                try:
-                    record_id = line[opening + 1 : comma].decode("utf-8")
-                except UnicodeDecodeError as exc:
-                    raise RecordValidationError(
-                        "BibTeX entry IDs must be valid UTF-8"
-                    ) from exc
-                starts.append((offset, record_id))
-            offset += len(line)
+    if not serialized and not destination.is_file():
+        return
+    content = destination.read_bytes() if destination.is_file() else b""
+    starts: list[tuple[int, str]] = []
+    offset = 0
+    for line in content.splitlines(keepends=True):
+        if b"@" in line[:3]:
+            opening = line.find(b"{")
+            comma = line.find(b",", opening + 1)
+            if opening < 0 or comma < 0:
+                raise RecordValidationError("invalid BibTeX entry header")
+            try:
+                record_id = line[opening + 1 : comma].decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise RecordValidationError(
+                    "BibTeX entry IDs must be valid UTF-8"
+                ) from exc
+            starts.append((offset, record_id))
+        offset += len(line)
 
-        updated = bytearray()
-        cursor = 0
-        for index, (start, record_id) in enumerate(starts):
-            end = starts[index + 1][0] if index + 1 < len(starts) else len(content)
-            if record_id in serialized:
-                updated.extend(content[cursor:start])
-                updated.extend(serialized.pop(record_id))
-                cursor = end
-        updated.extend(content[cursor:])
-        destination.write_bytes(updated)
-
-    if serialized:
-        with destination.open("ab") as output:
-            if destination.is_file() and destination.stat().st_size:
-                with destination.open("rb") as current:
-                    current.seek(-1, 2)
-                    if current.read(1) not in {b"\n", b"\r"}:
-                        output.write(b"\n")
-            for record in serialized.values():
-                output.write(record)
+    # Records not in the file go before the first entry with a greater ID, so
+    # a file sorted by ID, as write_primary() writes it, stays sorted.
+    new_ids = deque(sorted(set(serialized) - {record_id for _, record_id in starts}))
+    updated = bytearray()
+    cursor = 0
+    for index, (start, record_id) in enumerate(starts):
+        end = starts[index + 1][0] if index + 1 < len(starts) else len(content)
+        inserted = []
+        while new_ids and new_ids[0] < record_id:
+            inserted.append(serialized[new_ids.popleft()] + b"\n\n")
+        if not inserted and record_id not in serialized:
+            continue
+        updated.extend(content[cursor:start])
+        updated.extend(b"".join(inserted))
+        segment = content[start:end]
+        if record_id in serialized:
+            # Keep the blank lines that separate the entry from the next one.
+            entry_length = len(segment.rstrip())
+            segment = serialized.pop(record_id) + segment[entry_length:]
+        updated.extend(segment)
+        cursor = end
+    updated.extend(content[cursor:])
+    if new_ids:
+        # Append the remaining records after a blank line, keeping the file's
+        # trailing whitespace at its end.
+        text = bytes(updated)
+        body = text.rstrip()
+        appended = b"\n\n".join(serialized[record_id] for record_id in new_ids)
+        updated = bytearray(
+            body + (b"\n\n" if body else b"") + appended + text[len(body) :]
+        )
+    destination.write_bytes(updated)
 
 
 __all__ = [
