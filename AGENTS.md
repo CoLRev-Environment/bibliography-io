@@ -33,13 +33,14 @@
 ## Round-trip behavior
 
 - Round-trips are guaranteed only for primary data. `write_primary()` and
-  `update()` either raise or write records that `load_primary()` and
-  `loads_primary()` read back in canonical form: lowercase field names and
+  `update()` either raise or write records in the canonical form that
+  `load_primary()` and `loads_primary()` read back: lowercase field names and
   `ENTRYTYPE`, values without surrounding whitespace and with `\n` line
   breaks, no empty values or list items, backslash-escaped unbalanced braces,
   enum values as member names, sorted and deduplicated `colrev_origin` items,
   and sorted provenance notes. Records in canonical form must load unchanged,
-  and writing loaded records again must produce identical output.
+  and writing loaded records again must reproduce the file byte for byte, also
+  after the first write of records that were not in canonical form.
 - Raw data does not round-trip. `load()` and `loads()` normalize field names
   and values, and `load_raw()` and `loads_raw()` parse source syntax into
   parser-level records (for example, lowercasing BibTeX field names). Writing

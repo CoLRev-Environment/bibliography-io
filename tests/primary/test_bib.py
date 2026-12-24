@@ -583,6 +583,36 @@ def test_primary_writes_load_in_canonical_form(tmp_path: Path) -> None:
     }
 
 
+def test_primary_writers_write_canonical_form(tmp_path: Path) -> None:
+    records = {
+        "one": {
+            "ID": "one",
+            "ENTRYTYPE": "Article",
+            "Title": "\xa0 Padded\r\ntitle\rend\t",
+            "colrev_masterdata_provenance": {
+                "url": {"source": " https://example.org ", "note": " z, a "}
+            },
+            "provenance": {"title": {"source": " database ", "note": " checked "}},
+        }
+    }
+    options = {"mapping_fields": ["colrev_masterdata_provenance", "provenance"]}
+    expected = (
+        "@article{one,\n"
+        "   colrev_masterdata_provenance  = {url:https://example.org;a,z;},\n"
+        "   title                         = {Padded\ntitle\nend},\n"
+        "   provenance                    = {title:database;checked;},\n"
+        "}"
+    ).encode("utf-8")
+    written = tmp_path / "written.bib"
+    updated = tmp_path / "updated.bib"
+
+    write_primary(records, path=written, **options)
+    update(updated, records, **options)
+
+    assert written.read_bytes() == expected
+    assert updated.read_bytes() == expected + b"\n"
+
+
 def test_primary_writer_omits_empty_mappings_and_sorts_ids(tmp_path: Path) -> None:
     records = {
         "z-last": {

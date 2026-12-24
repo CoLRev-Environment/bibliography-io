@@ -1196,8 +1196,10 @@ def write_primary(
     mapping and list fields with ``mapping_fields`` and ``list_fields``.
     Primary records are always sorted by ID. Records that BibTeX loading could
     not read back raise :class:`RecordValidationError` or
-    :class:`SerializationError`; otherwise :func:`load_primary` returns them in
-    canonical form, for example with lowercase field names and stripped values.
+    :class:`SerializationError`; otherwise they are written in the canonical
+    form that :func:`load_primary` returns, for example with lowercase field
+    names and stripped values, so writing the loaded records again reproduces
+    the file.
     """
     _write_records(
         records,

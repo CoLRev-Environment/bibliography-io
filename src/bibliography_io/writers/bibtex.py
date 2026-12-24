@@ -71,7 +71,7 @@ def _primary_provenance_values(value: dict[str, Any], field: str) -> list[str]:
     for name, provenance in value.items():
         items = (item.strip() for item in provenance.get("note", "").split(","))
         note = ",".join(sorted(item for item in items if item))
-        entries.append(f"{name}:{provenance['source']};{note};")
+        entries.append(f"{name}:{provenance['source'].strip()};{note};")
     return entries
 
 
@@ -141,8 +141,13 @@ def _validate_delimited_text(value: Any, *, field: str) -> str:
     return value
 
 
-def _encode_mapping(value: dict[str, Any], field: str) -> list[str]:
-    """Serialize provenance as ``field:source;note;`` entries."""
+def _encode_mapping(
+    value: dict[str, Any], field: str, *, strip: bool = False
+) -> list[str]:
+    """Serialize provenance as ``field:source;note;`` entries.
+
+    ``strip=True`` strips sources and notes, as loading does.
+    """
     entries = []
     for name, provenance in value.items():
         if (
@@ -164,6 +169,8 @@ def _encode_mapping(value: dict[str, Any], field: str) -> list[str]:
             )
         source = _validate_delimited_text(provenance.get("source"), field=field)
         note = _validate_delimited_text(provenance.get("note", ""), field=field)
+        if strip:
+            source, note = source.strip(), note.strip()
         entries.append(f"{name}:{source};{note};")
     return entries
 
@@ -186,8 +193,11 @@ def write_bibtex(
 
     ``strict=True`` writes primary data: values that BibTeX loading would not
     read back raise :class:`SerializationError` instead of being sanitized or
-    dropped. Values that are empty after stripping and empty list items are
-    omitted, as loading would omit or strip them.
+    dropped. Records are written in the canonical form that loading returns, so
+    loading and writing them again reproduces the output: ``ENTRYTYPE`` and
+    field names are lowercase, values, list items, and provenance sources and
+    notes are stripped, line breaks are ``\\n``, and values that are empty after
+    stripping and empty list items are omitted.
     """
     preferred_fields = (
         field_order
@@ -237,9 +247,11 @@ def write_bibtex(
                     item.strip() if isinstance(item, str) else item for item in value
                 ]
                 value = [item for item in value if item != ""]
+            if strict and isinstance(value, str):
+                value = value.replace("\r\n", "\n").replace("\r", "\n").strip()
             if (
                 isinstance(value, str)
-                and (value == "" or strict and not value.strip())
+                and value == ""
                 or isinstance(value, dict)
                 and not value
                 or isinstance(value, list)
@@ -283,7 +295,7 @@ def write_bibtex(
                         f"field but has value {value!r}"
                     )
                 values = (
-                    _encode_mapping(value, key)
+                    _encode_mapping(value, key, strip=strict)
                     if expected_type is dict
                     else _encode_list(value, key)
                 )
@@ -292,8 +304,9 @@ def write_bibtex(
                 value, escaped_count = _brace_scalar(value)
                 if escaped_count:
                     escaped_fields.append(key)
-            padding = " " * max(0, 28 - len(key))
-            fields.append(f",\n   {key} {padding} = {value}")
+            name = field_name if strict else key
+            padding = " " * max(0, 28 - len(name))
+            fields.append(f",\n   {name} {padding} = {value}")
         if escaped_fields:
             warnings.warn(
                 f"Escaped unbalanced braces in BibTeX record {record['ID']!r} "
@@ -301,7 +314,6 @@ def write_bibtex(
                 UserWarning,
                 stacklevel=2,
             )
-        entries.append(
-            f"@{record['ENTRYTYPE']}{{{record['ID']}" + "".join(fields) + ",\n}"
-        )
+        entrytype = record["ENTRYTYPE"].lower() if strict else record["ENTRYTYPE"]
+        entries.append(f"@{entrytype}{{{record['ID']}" + "".join(fields) + ",\n}")
     return "\n\n".join(entries)

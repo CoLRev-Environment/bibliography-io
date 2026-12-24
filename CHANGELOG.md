@@ -110,6 +110,12 @@ Notable changes to bibliography-io are documented here.
   underscores, or dropping entries. ``=`` in provenance is kept instead of
   being replaced. Values that are empty after stripping and empty list items
   are omitted, as loading would omit them.
+- ``write_primary()`` and ``update()`` write records in canonical form:
+  ``ENTRYTYPE`` and field names in lowercase, values without surrounding
+  whitespace and with ``\n`` line breaks, and provenance sources and notes
+  without surrounding whitespace. Previously, they wrote these as given and
+  ``load_primary()`` converted them, so saving the loaded records again
+  changed the file.
 - BibTeX loading replaces whitespace in field names with underscores, so
   ``key words`` loads as ``key_words``. ``write_primary()`` and ``update()``
   raise ``RecordValidationError`` for field names containing whitespace.

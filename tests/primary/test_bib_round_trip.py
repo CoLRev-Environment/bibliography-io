@@ -181,24 +181,25 @@ def test_canonical_records_round_trip_exactly(seed: int, tmp_path: Path) -> None
 
 
 @pytest.mark.parametrize("seed", SEEDS)
-def test_written_records_are_stable_after_one_round_trip(
-    seed: int, tmp_path: Path
-) -> None:
+def test_writing_loaded_records_reproduces_the_file(seed: int, tmp_path: Path) -> None:
     records = _records(random.Random(seed), canonical=False)
-    first = tmp_path / "first.bib"
-    second = tmp_path / "second.bib"
-    third = tmp_path / "third.bib"
+    written = tmp_path / "written.bib"
+    rewritten = tmp_path / "rewritten.bib"
+    updated = tmp_path / "updated.bib"
+    reupdated = tmp_path / "reupdated.bib"
 
     with warnings.catch_warnings():
         # Unbalanced braces are escaped with a warning on the first write.
         warnings.simplefilter("ignore", UserWarning)
-        write_primary(records, path=first, **OPTIONS)
-    loaded = load_primary(first, **OPTIONS)
+        write_primary(records, path=written, **OPTIONS)
+        update(updated, records, **OPTIONS)
+    loaded = load_primary(written, **OPTIONS)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        write_primary(loaded, path=second, **OPTIONS)
-        write_primary(load_primary(second, **OPTIONS), path=third, **OPTIONS)
+        write_primary(loaded, path=rewritten, **OPTIONS)
+        update(reupdated, load_primary(updated, **OPTIONS), **OPTIONS)
 
     assert sorted(loaded) == sorted(records)
-    assert load_primary(second, **OPTIONS) == loaded
-    assert third.read_bytes() == second.read_bytes()
+    assert load_primary(updated, **OPTIONS) == loaded
+    assert rewritten.read_bytes() == written.read_bytes()
+    assert reupdated.read_bytes() == updated.read_bytes()

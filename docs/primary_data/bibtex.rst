@@ -52,15 +52,15 @@ characters other than letters, digits, and ``_.+:-``, and field names that
 differ only in case. Structured values that the delimited format cannot hold
 raise ``SerializationError``; see :ref:`structured-bibtex-fields`.
 
-``load_primary()`` returns written records in canonical form: field names and
-``ENTRYTYPE`` are lowercase, values have no surrounding whitespace and use
-``\n`` line breaks, values that are empty after stripping are omitted,
-unbalanced braces are escaped with a backslash (``write_primary()`` warns),
-enum values become their member names, ``colrev_origin`` items are sorted and
-deduplicated, and provenance notes are sorted. Records in canonical form,
-including records
-loaded from a file written by ``write_primary()``, load unchanged, and writing
-them again produces identical output.
+``write_primary()`` and ``update()`` write records in the canonical form that
+``load_primary()`` returns: field names and ``ENTRYTYPE`` are lowercase,
+values, list items, and provenance sources and notes have no surrounding
+whitespace, values use ``\n`` line breaks, values that are empty after
+stripping are omitted, unbalanced braces are escaped with a backslash
+(``write_primary()`` warns), enum values become their member names,
+``colrev_origin`` items are sorted and deduplicated, and provenance notes are
+sorted. Records in canonical form load unchanged, and writing loaded records
+again reproduces the file, so saving unchanged records does not change it.
 
 The legacy ``write(..., primary=True)`` option is deprecated and emits
 ``FutureWarning``; use ``write_primary()`` instead. For BibTeX output options,
