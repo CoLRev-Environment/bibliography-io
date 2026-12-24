@@ -1,23 +1,17 @@
 # Releasing
 
-The current release target is `0.6.0`. Keep the project version, release notes,
-and Git tag synchronized when preparing a release.
+Keep the project version, release notes, and Git tag synchronized when
+preparing a release.
 
 ## Required pre-release checks
 
-1. Ensure the CI test job passes for the supported Python versions. It installs
-   `bibliography-io` and its test extra without optional integration packages,
-   then runs the complete standalone test suite:
-
-   ```shell
-   python -m pip install -e ".[test]"
-   pytest
-   ```
-
-   The test suite exercises the public bibliography-io API and repository data
-   fixtures without importing optional integration packages.
+1. Ensure the CI test job passes. For each supported Python version, it runs the
+   test suite twice: with only the test extra, which runs the core suite and
+   skips tests that need optional extras, and with all extras, which runs the
+   complete suite. See `docs/development.rst` for running both locally.
 2. Build and validate the release artifacts, then install the wheel into a clean
-   environment without optional extras:
+   environment without optional extras. The CI `build-and-wheel-smoke` job runs
+   these checks; to run them locally:
 
    ```shell
    python -m pip install --upgrade build twine
@@ -30,12 +24,7 @@ and Git tag synchronized when preparing a release.
    From outside the source checkout, smoke-test imports and a primary BibTeX
    round-trip (`write_primary()` then `load_primary()`) with the installed wheel. The wheel test must not install the
    optional extras.
-3. Built-in Markdown table output is part of the default test suite. Test
-   Markdown reference-list parsing with the ``markdown`` extra using mocked
-   GROBID responses (no running service is needed for the test suite), and Excel
-   load/write with the ``excel`` extra. The installed-wheel smoke test should
-   continue to run without extras.
-4. Update `project.version` in `pyproject.toml`, add release notes, and keep the
+3. Update `project.version` in `pyproject.toml`, add release notes, and keep the
    version in the Git tag synchronized with package metadata.
 
 ## TestPyPI verification
@@ -49,7 +38,7 @@ python -m venv /tmp/bibliography-io-testpypi
 /tmp/bibliography-io-testpypi/bin/python -m pip install \
     --index-url https://test.pypi.org/simple/ \
     --extra-index-url https://pypi.org/simple/ \
-    "bibliography-io==0.6.0"
+    "bibliography-io==<version>"
 ```
 
 Repeat the installed-wheel smoke test against the TestPyPI installation. The
@@ -68,11 +57,3 @@ when a GitHub Release is published. Before using it:
    protection rules.
 3. Publish only after CI and TestPyPI verification pass. Use a `v<version>` tag
    matching `project.version` (for example, `v0.6.0`).
-
-## Compatibility status
-
-The standalone bibliography-io API and its format-specific data fixtures are
-covered without CoLRev or GROBID. Historical CoLRev-facing compatibility
-wrappers are outside the standalone test suite. Markdown reference-list parsing
-is optional and tested with mocked ``grobid-tei`` responses; a running GROBID
-service is not required for automated tests.

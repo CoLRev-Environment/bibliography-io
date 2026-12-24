@@ -20,6 +20,7 @@ def test_xlsx_fixture_load_raw() -> None:
 
 
 def test_xlsx_load_raw_preserves_duplicate_ids() -> None:
+    pytest.importorskip("pandas")
     records = load_raw(ORIGINAL_DUPLICATE_FIXTURE)
 
     assert len(records) == 3

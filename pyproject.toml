@@ -20,6 +20,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
     "Topic :: Text Processing",
 ]
@@ -45,7 +46,6 @@ dev = [
     "build>=1.2",
     "pre-commit>=4.0",
     "pytest>=8.0",
-    "pytest-mock>=3.14",
     "twine>=5.0",
 ]
 
@@ -55,3 +55,4 @@ packages = ["src/bibliography_io"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py"]
+addopts = "-rs"

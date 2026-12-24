@@ -20,6 +20,7 @@ def test_load_xlsx_fixture() -> None:
 
 
 def test_load_xlsx_rejects_duplicate_ids() -> None:
+    pytest.importorskip("pandas")
     with pytest.raises(bibio.DuplicateRecordIDError, match="Id_0001"):
         load(ORIGINAL_DUPLICATE_FIXTURE)
 
